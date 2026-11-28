@@ -20,10 +20,14 @@ Stages:
   bicep       az bicep build compiles the Bicep fixtures to ARM (K11 step 2, the format's own validator)
   deploy      a throwaway k3s cluster: apply, wait for the rollout, verify from inside the cluster, and
               show the NetworkPolicy refusing a pod it does not admit (K11 steps 6 and 7)
-  rollback    a broken release must fail its rollout; rollout undo brings the last release back, and it is
-              verified serving again (K11 step 8)
-  migration   Postgres: up, up again with no error and no change, down to the empty schema, up again; the
-              planted non-idempotent migration must fail its second run (K12)
+  rollback    a broken release must time out its rollout with its pods crashing; rollout undo brings the
+              previous pod template back, and it is verified serving again (K11 step 8)
+  migration   Postgres: up, up again with no error and no change, down to the empty schema, up again; from
+              the empty schema the planted non-idempotent migration's first run must apply and its second
+              must fail on an existing object (K12)
+
+Every container carries this run's label and only labelled containers are removed. The proofs
+themselves are tested without Docker in tests/test_infra_sim.py.
 """
 
 import argparse
@@ -35,6 +39,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures" / "infra"
@@ -59,8 +64,15 @@ POLICY = {
     "arm": ("arm", ["CKV_AZURE_3", "CKV_AZURE_44"]),
     "dockerfile": ("docker", ["CKV_DOCKER_2", "CKV_DOCKER_3", "CKV_DOCKER_4", "CKV_DOCKER_7"]),
 }
-K3S = "chrysalis-sim-k3s"
-PG = "chrysalis-sim-pg"
+# Every container is this run's own: a unique name and a label carrying the run ID. Cleanup removes only
+# what carries the label, so a container someone else gave a similar name is never touched (R-30).
+RUN_ID = uuid.uuid4().hex[:12]
+LABEL = f"chrysalis.sim.run={RUN_ID}"
+K3S = f"chrysalis-sim-k3s-{RUN_ID}"
+PG = f"chrysalis-sim-pg-{RUN_ID}"
+# Postgres's code for an object that already exists: the only failure that shows a migration is not
+# idempotent (R-27).
+DUPLICATE_SQLSTATES = ("42P07", "42710")
 
 
 def sh(args, timeout=600, input=None):
@@ -71,6 +83,19 @@ def sh(args, timeout=600, input=None):
 
 def vol(path: pathlib.Path, target: str, ro=True) -> list[str]:
     return ["-v", f"{path.resolve().as_posix()}:{target}" + (":ro" if ro else "")]
+
+
+def remove_own(name: str | None = None):
+    """Remove this run's containers, or the one called `name` only if it carries this run's label."""
+    if name is not None:
+        code, out = sh(["docker", "inspect", "-f", '{{index .Config.Labels "chrysalis.sim.run"}}', name])
+        if code == 0 and out.strip() == RUN_ID:
+            sh(["docker", "rm", "-f", name])
+        return
+    code, out = sh(["docker", "ps", "-aq", "--filter", f"label={LABEL}"])
+    own = out.split() if code == 0 else []
+    if own:
+        sh(["docker", "rm", "-f", *own])
 
 
 def checkov(side: str, fw: str, folder: str, checks: list[str]) -> tuple[set, int]:
@@ -155,9 +180,12 @@ def stage_plan(_control):
             plan = json.loads(out[out.index("{"):])
         except ValueError:
             return [f"terraform show -json gave no plan: {out[:200]}"], []
-        changes = [c["address"] for c in plan.get("resource_changes", []) if c["change"]["actions"] == ["create"]]
-        if changes != ["local_file.release_notes"]:
-            return [f"the captured plan shows {changes}, not the one planned file"], []
+        # The whole change set, not only its creates: a plan that also deletes, updates or replaces is not
+        # the one planned change (R-29).
+        changes = [(c["address"], c["change"]["actions"]) for c in plan.get("resource_changes", [])
+                   if c["change"]["actions"] != ["no-op"]]
+        if changes != [("local_file.release_notes", ["create"])]:
+            return [f"the captured plan shows {changes}, not the one planned create"], []
         return [], [("TF-PLAN-CAPTURED", "plan")]
 
 
@@ -182,8 +210,8 @@ def probe(labels: str):
 
 
 def start_k3s():
-    sh(["docker", "rm", "-f", K3S])
-    code, out = sh(["docker", "run", "-d", "--privileged", "--name", K3S, IMG["k3s"], "server",
+    remove_own(K3S)
+    code, out = sh(["docker", "run", "-d", "--privileged", "--name", K3S, "--label", LABEL, IMG["k3s"], "server",
                     "--disable=traefik", "--disable=metrics-server"])
     if code:
         return f"k3s did not start: {out[:300]}"
@@ -242,15 +270,43 @@ def stage_deploy(_control):
         return [f"the refused probe failed, but not by the policy (no timeout): {out[-200:]}"], findings
     # Positive control (U2): with the policy removed the same stranger gets through, so the refusal above
     # came from the policy and nothing else. The policy is put back for the stages after this one.
-    kubectl("-n", "sim", "delete", "networkpolicy", "web-ingress")
+    gone, out = kubectl("-n", "sim", "delete", "networkpolicy", "web-ingress")
+    if gone:
+        return [f"could not remove the policy for the positive control: {out[-200:]}"], findings
     time.sleep(3)
     code, out = probe("role=stranger")
-    kubectl("apply", "-f", "-", input=manifest)
+    # Put back and asserted, so no later stage runs without the policy unawares (R-31).
+    back, back_out = kubectl("apply", "-f", "-", input=manifest)
+    if back == 0:
+        back, back_out = kubectl("-n", "sim", "get", "networkpolicy", "web-ingress")
+    if back:
+        return [f"the policy was not put back after the positive control: {back_out[-200:]}"], findings
     if code:
         return [f"even without the policy the stranger was refused, so the refusal proved nothing: {out[-200:]}"], \
             findings
     findings.append(("K8S-NETWORKPOLICY-ENFORCED", "deploy"))
     return [], findings
+
+
+def failing_pods() -> bool:
+    """Whether a web pod is crashing: the evidence that the release itself is broken."""
+    code, out = kubectl("-n", "sim", "get", "pods", "-l", "app=web", "-o", "json")
+    if code:
+        return False
+    try:
+        pods = json.loads(out).get("items", [])
+    except ValueError:
+        return False
+    for pod in pods:
+        for c in (pod.get("status") or {}).get("containerStatuses") or []:
+            waiting = (c.get("state") or {}).get("waiting") or {}
+            if c.get("restartCount", 0) > 0 or waiting.get("reason") in ("CrashLoopBackOff", "Error"):
+                return True
+    return False
+
+
+def template():
+    return kubectl("-n", "sim", "get", "deploy/web", "-o", "jsonpath={.spec.template}")
 
 
 def stage_rollback(_control):
@@ -262,6 +318,9 @@ def stage_rollback(_control):
         p, _ = stage_deploy(False)
         if p:
             return p, []
+    code, before = template()
+    if code:
+        return [f"could not read the release before breaking it: {before[-200:]}"], []
     patch = json.dumps({"spec": {"template": {"spec": {"containers": [
         {"name": "web", "command": ["sh", "-c", "exit 1"]}]}}}})
     code, out = kubectl("-n", "sim", "patch", "deploy/web", "-p", patch)
@@ -271,6 +330,12 @@ def stage_rollback(_control):
     problems, findings = [], []
     if code == 0:
         return ["the broken release reported a successful rollout"], []
+    # Detected only on the release's own evidence: the rollout timed out and its pods are crashing. Any
+    # other failure (an API error, kubectl itself) proves nothing about the release (R-28).
+    if "timed out waiting" not in out and "exceeded its progress deadline" not in out:
+        return [f"the rollout failed, but not by timing out on the release: {out[-200:]}"], []
+    if not failing_pods():
+        return ["the rollout timed out, but no web pod was crashing, so the broken release was not shown"], []
     findings.append(("K8S-BROKEN-RELEASE-DETECTED", "rollback"))
     code, out = kubectl("-n", "sim", "rollout", "undo", "deploy/web")
     if code:
@@ -278,6 +343,13 @@ def stage_rollback(_control):
     code, out = kubectl("-n", "sim", "rollout", "status", "deploy/web", "--timeout=180s", timeout=240)
     if code:
         return [f"the undone release did not come back: {out[-300:]}"], findings
+    code, after = template()
+    try:
+        same = code == 0 and json.loads(after) == json.loads(before)
+    except ValueError:
+        same = False
+    if not same:
+        return ["rollout undo did not bring back the previous release's pod template"], findings
     code, out = probe("role=probe")
     if code:
         problems.append(f"after rollback the service did not answer: {out[-300:]}")
@@ -287,7 +359,7 @@ def stage_rollback(_control):
 
 
 def psql(sql: str):
-    return sh(["docker", "exec", "-i", PG, "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "sim", "-q"],
+    return sh(["docker", "exec", "-i", PG, "psql", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-U", "postgres", "-d", "sim", "-q"],
               input=sql, timeout=60)
 
 
@@ -296,8 +368,8 @@ def schema():
 
 
 def stage_migration(_control):
-    sh(["docker", "rm", "-f", PG])
-    code, out = sh(["docker", "run", "-d", "--name", PG, "-e", "POSTGRES_PASSWORD=sim", "-e", "POSTGRES_DB=sim",
+    remove_own(PG)
+    code, out = sh(["docker", "run", "-d", "--name", PG, "--label", LABEL, "-e", "POSTGRES_PASSWORD=sim", "-e", "POSTGRES_DB=sim",
                     IMG["postgres"]])
     if code:
         return [f"postgres did not start: {out[:300]}"], []
@@ -327,12 +399,22 @@ def stage_migration(_control):
         problems.append("up after down did not rebuild the same schema")
     if not problems:
         findings.append(("MIGRATION-UP-UP-DOWN-UP", "migration"))
-    psql(down)
+    # The planted defect counts only on the exact sequence (R-27): from the empty schema, the first run
+    # succeeds and changes it, and the second fails because the object already exists.
+    code, out = psql(down)
+    if code or schema() != empty:
+        return problems + [f"could not reset to the empty schema before the planted migration: {out[:200]}"], \
+            findings
     bad = (FIX / "bad" / "migrations" / "001_up.sql").read_text(encoding="utf-8")
-    psql(bad)
-    code, _ = psql(bad)
+    code, out = psql(bad)
+    if code or schema() == empty:
+        return problems + [f"the planted migration's first run did not apply, so its second proves nothing: "
+                           f"{out[:200]}"], findings
+    code, out = psql(bad)
     if code == 0:
         problems.append("the planted non-idempotent migration ran twice without error")
+    elif not any(s in out for s in DUPLICATE_SQLSTATES):
+        problems.append(f"the planted migration's second run failed, but not on an existing object: {out[:200]}")
     else:
         findings.append(("MIGRATION-NOT-IDEMPOTENT", "migration"))
     return problems, findings
@@ -370,8 +452,10 @@ def main() -> int:
             for p in problems:
                 print(f"      {p}")
     finally:
-        if not args.keep:
-            sh(["docker", "rm", "-f", K3S, PG])
+        if args.keep:
+            print(f"KEPT: {K3S} {PG} (label {LABEL})")
+        else:
+            remove_own()
     print("RESULT:", "OK" if not failed else f"FAIL ({failed} stage(s))")
     return 1 if failed else 0
 

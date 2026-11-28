@@ -4,7 +4,7 @@ Context: the method already exists across my projects, including MIDAS, Substrat
 CHRYSOS (see docs/discovery.md). This repo extracts it into 1 canonical, configurable source
 that can be cloned into a new project or laid over an existing one without damaging it.
 
-Budget: 62 parts
+Budget: 64 parts
 Assumed p: 0.95
 
 ## Clauses
@@ -80,3 +80,5 @@ Assumed p: 0.95
       Resolution: Approved: budget 46 for the fixes, raised to 47 for the install guard; push when green; require the CI checks on main. (human, 2026-11-28)
 - A24. Q: A further review asked for gate timeouts, a refused symlink build folder, nested-shell and format-aware install checks, a versioned config model, finding IDs, tested workflow permissions with actionlint, a risk-coverage report, adversarial boundary tests, more stack examples, and control packs for infrastructure (Terraform, Bicep, ARM, Kubernetes) and migrations. Which, how are the packs evidenced, and what budget?
       Resolution: "Do all but the refactor now; we have Docker and can simulate; measure, test, revise." Substrate's Kubernetes defects are the evidence for K11. Budget 62. (human, 2026-11-28)
+- A25. Q: A review of the infrastructure simulation found its proofs too loose: the planted migration counted whatever failed its second run, any rollout error counted as a detected broken release, the plan check saw only creates, cleanup removed containers by fixed name, and the policy put back after the positive control was not checked. Fix these (R-27 to R-31) with stubbed tests of the proofs, and raise the budget?
+      Resolution: Approved; fix those, leave egress, SSRF and IPv6 policy cases and the checkov exit code for later; budget 64. (human, 2026-11-28)

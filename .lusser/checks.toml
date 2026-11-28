@@ -238,3 +238,9 @@ clause = "C20"
 kind   = "spec-test"
 ref    = "tests/test_chrysalis.py"
 note   = "the differential test selects K11 and K12 from config; classify tests raise infrastructure files to C2"
+
+[[check]]
+clause = "C20"
+kind   = "spec-test"
+ref    = "tests/test_infra_sim.py"
+note   = "each simulation proof with Docker scripted: a finding needs its own evidence, and only this run's containers are removed"

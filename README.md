@@ -307,7 +307,7 @@ measured on 2026-11-28, Windows 11, Python 3.14. Each line can be re-run with it
 
 | Check | Command | Result |
 |---|---|---|
-| Spec tests for clauses C1 to C14, and boundary tests | `python tests/run_all.py --only chrysalis` | 86 tests, all pass |
+| Spec tests for clauses C1 to C14, and boundary tests | `python tests/run_all.py --only chrysalis` | 97 tests, all pass |
 | Spec tests for clauses C15 to C19 (proportion, fault states, doctor, portability, config model) | `python tests/run_all.py --only governance` | 58 tests, all pass |
 | lusser tests | `python tests/run_all.py --only lusser` | 18 tests, all pass |
 | Hook tests | `python tests/run_all.py --only hooks` | 72 block and 58 allow cases, 0 wrong |
@@ -319,7 +319,7 @@ measured on 2026-11-28, Windows 11, Python 3.14. Each line can be re-run with it
 | Spec coverage and part budget | `python skills/lusser/scripts/lusser.py check` | OK; 18 clauses covered, 36 of 36 parts |
 | The deferral hook through the real pre-commit framework | `bash tests/precommit_real.sh` | refuses an uncited marker, allows a cited one (CI) |
 
-26 defects have been found in Chrysalis itself and fixed with regression tests: 3 by the
+31 defects have been found in Chrysalis itself and fixed with regression tests: 3 by the
 real-repository run; 2 where a byte-order mark written by PowerShell broke file reading; 2 by running
 the suites in a fresh clone before CI was added (a skipped test reported as a pass, and the validation
 crashing instead of skipping); 3 from an outside code review (worktrees ignoring the configured
@@ -332,7 +332,7 @@ going red, so every gate now declares the finding its control must show; and 5 f
 review: `worktree finish` would delete a build folder inside the repository, `.git` included; a gate with
 no id passed validation; a mistyped `--only` reported green; `apply` could write through a symlinked
 folder to outside the repository; and the sensitive risk flags did not reach the change classifier.
-8 more came from a further review and the tests it led to: a hanging gate ended the run with a traceback; a symlinked build folder had its target deleted; the install guard missed nested shells and read manifests by regex; the infrastructure simulation's own NetworkPolicy proof was red for the wrong reason (DNS was not up); a register test path could climb out of the repository; a malformed gates file crashed; and an interrupted worktree cleanup could not be finished. They are in `docs/register.md` with their numbers.
+8 more came from a further review and the tests it led to: a hanging gate ended the run with a traceback; a symlinked build folder had its target deleted; the install guard missed nested shells and read manifests by regex; the infrastructure simulation's own NetworkPolicy proof was red for the wrong reason (DNS was not up); a register test path could climb out of the repository; a malformed gates file crashed; and an interrupted worktree cleanup could not be finished. 5 came from a review of the simulation itself: the planted migration counted whatever failed its second run, any rollout error counted as a detected broken release, the plan check saw only creates, cleanup removed containers by fixed name, and the policy put back after the positive control went unchecked. Those proofs are now tested without Docker in `tests/test_infra_sim.py`. They are in `docs/register.md` with their numbers.
 
 The real-repository validation and the evidence test read local copies of the source projects. Their
 paths are in a gitignored file, `tests/evidence_roots.local.json`. On another machine, CI included, the

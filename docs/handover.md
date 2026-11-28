@@ -49,6 +49,12 @@ Claude Code. All four went in (spec clauses C15 to C20, ambiguities A19 to A24, 
   NetworkPolicy proof needs the admitted probe to work, a refused connection, and the policy shown as
   the cause; register test paths stay inside the repo; a malformed gates file is refused; an
   interrupted worktree finish can be completed.
+- R-27 to R-31 (A25, budget 64): the simulation's findings need their own evidence. The planted
+  migration's first run must apply and its second fail with SQLSTATE 42P07 or 42710; a broken release
+  needs the rollout timeout and a crashing pod, and undo must restore the pod template; the plan must be
+  exactly the one create; containers are named and labelled per run and only labelled ones removed; the
+  policy put back after the positive control is asserted. `tests/test_infra_sim.py` tests each without
+  Docker.
 - C19: `schema_version`, four problem kinds, `config migrate`, and `check` failing on a missing
   migration. C20: `PACKS.md` (K11 infrastructure, K12 migrations), `tests/infra_sim.py` (gate I1,
   its own CI job), the infra-change record, and gate examples for Go, Rust, Java, .NET and IaC.
@@ -57,8 +63,10 @@ Claude Code. All four went in (spec clauses C15 to C20, ambiguities A19 to A24, 
 ## Deferred, as decided on 2026-11-28
 
 - The architecture refactor (typed policy model, CLI only doing I/O), as a refactor of its own (U15).
+- From the simulation review (A25): egress, SSRF containment and IPv6 policy cases as planted defects
+  of their own, and requiring checkov's exit code on the good fixtures.
 
 ## How changes land now
 
-`main` requires the 5 CI checks. Push work to a branch, let CI pass on it, then merge or fast-forward
+`main` requires the 6 CI checks. Push work to a branch, let CI pass on it, then merge or fast-forward
 `main` to that commit; a direct push of an unchecked commit to `main` is refused.
