@@ -49,9 +49,9 @@ Claude Code. All four went in (spec clauses C15 to C20, ambiguities A19 to A24, 
   NetworkPolicy proof needs the admitted probe to work, a refused connection, and the policy shown as
   the cause; register test paths stay inside the repo; a malformed gates file is refused; an
   interrupted worktree finish can be completed.
-- R-27 to R-31 (A25, budget 64): the simulation's findings need their own evidence. The planted
+- R-27 to R-32 (A25, budget 64): the simulation's findings need their own evidence. The planted
   migration's first run must apply and its second fail with SQLSTATE 42P07 or 42710; a broken release
-  needs the rollout timeout and a crashing pod, and undo must restore the pod template; the plan must be
+  needs the rollout timeout and a container failing now (not a past restart), and undo must restore the pod template; the plan must be
   exactly the one create; containers are named and labelled per run and only labelled ones removed; the
   policy put back after the positive control is asserted. `tests/test_infra_sim.py` tests each without
   Docker.

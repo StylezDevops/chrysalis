@@ -125,6 +125,17 @@ class Rollback(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(ids(findings), ["K8S-BROKEN-RELEASE-DETECTED", "K8S-ROLLBACK-VERIFIED"])
 
+    def test_C20_only_a_pod_failing_now_shows_the_broken_release(self):
+        def pods(*statuses):
+            return 0, json.dumps({"items": [{"status": {"containerStatuses": list(statuses)}}]})
+        recovered = {"restartCount": 3, "ready": True, "state": {"running": {}}}
+        for result, counts in ((pods(recovered), False),
+                               (pods({"restartCount": 0, "state": {"terminated": {"exitCode": 1}}}), True),
+                               (pods({"restartCount": 0, "state": {"terminated": {"exitCode": 0}}}), False),
+                               (pods({"restartCount": 1, "state": {"waiting": {"reason": "CrashLoopBackOff"}}}), True)):
+            with self.subTest(pod=result[1]), mock.patch.object(infra_sim, "kubectl", return_value=result):
+                self.assertIs(infra_sim.failing_pods(), counts)
+
     def test_C20_an_api_error_is_not_a_detected_broken_release(self):
         cluster = Kubernetes({"rollout status": [(1, "error: the server is currently unable to handle the request")],
                               "get pods": [(0, json.dumps({"items": []}))]})

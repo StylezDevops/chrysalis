@@ -289,7 +289,9 @@ def stage_deploy(_control):
 
 
 def failing_pods() -> bool:
-    """Whether a web pod is crashing: the evidence that the release itself is broken."""
+    """Whether a web container is failing now: waiting in CrashLoopBackOff or Error, or terminated with a
+    nonzero exit, the evidence that the release itself is broken. A past restart is not: the pod may have
+    recovered (R-32)."""
     code, out = kubectl("-n", "sim", "get", "pods", "-l", "app=web", "-o", "json")
     if code:
         return False
@@ -299,8 +301,9 @@ def failing_pods() -> bool:
         return False
     for pod in pods:
         for c in (pod.get("status") or {}).get("containerStatuses") or []:
-            waiting = (c.get("state") or {}).get("waiting") or {}
-            if c.get("restartCount", 0) > 0 or waiting.get("reason") in ("CrashLoopBackOff", "Error"):
+            state = c.get("state") or {}
+            waiting, ended = state.get("waiting") or {}, state.get("terminated") or {}
+            if waiting.get("reason") in ("CrashLoopBackOff", "Error") or ended.get("exitCode", 0) != 0:
                 return True
     return False
 

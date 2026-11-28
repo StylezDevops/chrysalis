@@ -68,4 +68,4 @@ executes it and no kind fits it. Tests and fixtures are checks, not parts.
 | 61 | workflow permissions as a tested invariant, actionlint on both workflows | config | review (A24) | no |
 | 62 | config key risk.infrastructure | config | C20; selects K11 | no |
 | 63 | tests/test_infra_sim.py: the simulation's proofs tested without Docker | module | C20 (A25) | no |
-| 64 | fix R-27 to R-31: the simulation's findings need their own evidence, and it removes only its own containers | rework | review (A25) | no |
+| 64 | fix R-27 to R-32: the simulation's findings need their own evidence, and it removes only its own containers | rework | review (A25) | no |
