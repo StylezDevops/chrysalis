@@ -18,8 +18,8 @@ Assumed p: 0.95
 ## Ambiguities
 
 - A1. Q: When full, should push drop the oldest event (overwrite) or reject the newest (return false)?
-      Resolution: Reject newest and return false; caller coalesces on the message thread. Overwrite could drop a "note off". (spec owner, 2026-09-30)
+      Resolution: Reject newest and return false; caller coalesces on the message thread. Overwrite could drop a "note off". (the user, 2026-09-30)
 - A2. Q: Is "event" a fixed-size POD, or may it carry a std::string / heap member?
-      Resolution: Fixed-size trivially-copyable struct only; static_assert it. (spec owner, 2026-09-30)
+      Resolution: Fixed-size trivially-copyable struct only; static_assert it. (the user, 2026-09-30)
 - A3. Q: Does "one producer" mean exactly one thread ever, or one at a time with a happens-before between handovers?
-      Resolution: Exactly one producer thread for the object's lifetime. Document it; do not try to support handover. (spec owner, 2026-09-30)
+      Resolution: Exactly one producer thread for the object's lifetime. Document it; do not try to support handover. (the user, 2026-09-30)

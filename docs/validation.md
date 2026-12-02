@@ -1,6 +1,6 @@
 # Validation against real repositories
 
-Measured 2026-11-28 14:34 by `python tests/validate_real.py`. Regenerated on every run; do not edit by hand.
+Measured 2026-12-02 17:44 by `python tests/validate_real.py`. Regenerated on every run; do not edit by hand.
 
 Method: each repository was copied with `git clone --depth 1` into a temp folder (tracked files only,
 so ignored and secret files never left the source). Every file was hashed before and after
@@ -11,14 +11,14 @@ compared. The sources were only read.
 
 | Target | Files before | Changed | Deleted | Created | CREATE | PROPOSE | REUSE | Git state same | Only untracked additions | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| CHRYSOS | 1858 | 0 | 0 | 17 | 13 | 2 | 8 | True | True | PASS |
-| SUBSTRATE | 3637 | 0 | 0 | 22 | 19 | 0 | 4 | True | True | PASS |
+| CHRYSOS | 1863 | 0 | 0 | 17 | 13 | 2 | 8 | True | True | PASS |
+| SUBSTRATE | 3670 | 0 | 0 | 22 | 19 | 0 | 4 | True | True | PASS |
 | MIDAS | 166 | 0 | 0 | 24 | 21 | 0 | 1 | True | True | PASS |
 | CSAW_REPO | 63 | 0 | 0 | 25 | 21 | 1 | 0 | True | True | PASS |
 
 What apply reused instead of duplicating, and what it only proposed:
 
-- **CHRYSOS**: reused docs/backlog.md -> docs/BACKLOG.md, docs/register.md -> docs/AUDIT_REGISTER.md, docs/handover.md -> docs/HANDOVER-2026-10-19.md (+2 more), docs/adr/ADR-000-template.md -> decisions/ADR-001-port-from-reference.md (+183 more), gates.toml -> VERIFICATION.md (+2 more), .lusser/spec.md -> .lusser/spec.md, .lusser/parts.md -> .lusser/parts.md, .lusser/checks.toml -> .lusser/checks.toml; proposed AGENTS.md, CLAUDE.md.
+- **CHRYSOS**: reused docs/backlog.md -> docs/BACKLOG.md, docs/register.md -> docs/AUDIT_REGISTER.md, docs/handover.md -> docs/HANDOVER-2026-10-19.md (+2 more), docs/adr/ADR-000-template.md -> decisions/ADR-001-port-from-reference.md (+184 more), gates.toml -> VERIFICATION.md (+2 more), .lusser/spec.md -> .lusser/spec.md, .lusser/parts.md -> .lusser/parts.md, .lusser/checks.toml -> .lusser/checks.toml; proposed AGENTS.md, CLAUDE.md.
 - **SUBSTRATE**: reused gates.toml -> .githooks/pre-push (+1 more), .lusser/spec.md -> .lusser/spec.md, .lusser/parts.md -> .lusser/parts.md, .lusser/checks.toml -> .lusser/checks.toml; proposed nothing.
 - **MIDAS**: reused gates.toml -> tools/ci_local.bat (+1 more); proposed nothing.
 - **CSAW_REPO**: reused nothing; proposed CLAUDE.md.

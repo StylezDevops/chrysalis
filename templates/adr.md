@@ -54,7 +54,7 @@ until a run shows it working (U20).
 
 | Item | State | Where settled, or who owns it |
 |---|---|---|
-| | Closed / To assign / To ask the owner | |
+| | Closed / To assign / To ask the project owner | |
 
 ## Revisit if
 

@@ -156,7 +156,7 @@ def problems(cfg) -> list[tuple[str, str]]:
     for q in proportion.adapt_questions(cfg, grades()):
         add("invalid", q)
 
-    # Valid, but risky enough that the owner should see it every time the config is checked.
+    # Valid, but risky enough that the project owner should see it every time the config is checked.
     remote = lookup(cfg, "ci.remote")
     if live is True and remote == "none":
         add("dangerous", "risk.live_production is true and ci.remote is 'none': nothing outside a developer's "

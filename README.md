@@ -77,7 +77,7 @@ Chrysalis, published in November 2026, packages all of it. On 2026-11-27 every d
 note in the in-work project was read to its last line. Its practices the later projects had dropped
 came back, and its defects became rules where none existed: fail closed (U17), one outcome per unit of
 work (U18), config checked when it loads (U19), a mechanism counts once it is shown to run (U20), and
-K10 for software that changes data it does not own. The owner added U21 the same day: a behaviour promised
+K10 for software that changes data it does not own. I added U21 the same day: a behaviour promised
 across a family of interchangeable things holds for every member. `docs/discovery.md` shows which
 project each rule came from.
 
@@ -315,20 +315,20 @@ Other skills I use. They came from the same projects but are domain-specific and
 
 Every check below except the real-repository validation also runs in CI on each push, on Ubuntu and
 Windows with Python 3.11 and 3.13; the badge at the top shows the latest result. The numbers here were
-measured on 2026-11-28, Windows 11, Python 3.14. Each line can be re-run with its command.
+measured on 2026-12-02, Windows 11, Python 3.14. Each line can be re-run with its command.
 
 | Check | Command | Result |
 |---|---|---|
-| Spec tests for clauses C1 to C14, and boundary tests | `python tests/run_all.py --only chrysalis` | 98 tests, all pass |
+| Spec tests for clauses C1 to C14 and C20, and boundary tests | `python tests/run_all.py --only chrysalis` | 98 tests, all pass |
 | Spec tests for clauses C15 to C19 (proportion, fault states, doctor, portability, config model) | `python tests/run_all.py --only governance` | 58 tests, all pass |
 | lusser tests | `python tests/run_all.py --only lusser` | 18 tests, all pass |
 | Hook tests | `python tests/run_all.py --only hooks` | 72 block and 58 allow cases, 0 wrong |
 | Evidence: cited files exist and hold their quotes | `python tests/run_all.py --only evidence` | 3 tests, all pass |
 | Each of 20 deliberate defects is caught by a test naming its clause | `python tests/run_all.py --sweep` | 20 of 20 caught |
-| `apply` on copies of 4 real repositories and 1 new project | `python tests/validate_real.py` | 0 files changed or deleted across 5,724; all 5 pass; see `docs/validation.md` |
+| `apply` on copies of 4 real repositories and 1 new project | `python tests/validate_real.py` | 0 files changed or deleted across 5,762; all 5 pass; see `docs/validation.md` |
 | 9 automated gates, including D1 (this repo passes its own `doctor --release`) and I1 (the infrastructure simulation) | `python scripts/chrysalis.py gates run` | 9 pass |
 | Every gate's control goes red, and its output shows the gate's own finding for the planted defect | `python scripts/chrysalis.py gates run --controls` | 9 of 9 red, each for the right reason |
-| Spec coverage and part budget | `python skills/lusser/scripts/lusser.py check` | OK; 18 clauses covered, 36 of 36 parts |
+| Spec coverage and part budget | `python skills/lusser/scripts/lusser.py check` | OK; 20 clauses covered, 64 of 64 parts |
 | The deferral hook through the real pre-commit framework | `bash tests/precommit_real.sh` | refuses an uncited marker, allows a cited one (CI) |
 
 32 defects have been found in Chrysalis itself and fixed with regression tests: 3 by the
@@ -350,7 +350,7 @@ The real-repository validation and the evidence test read local copies of the so
 paths are in a gitignored file, `tests/evidence_roots.local.json`. On another machine, CI included, the
 evidence suite prints "PASS, 2 of 3 skipped" and the validation exits 3 with "SKIPPED"; neither reports
 a plain pass. The last full run is in `docs/validation.md`: 4 real repositories
-and 1 new project, 5,724 files, 0 changed or deleted.
+and 1 new project, 5,762 files, 0 changed or deleted.
 
 ## Licence
 
@@ -362,8 +362,8 @@ MIT. See `LICENSE`.
   check. They cannot tell whether an audit was really independent, a measurement really went through
   the shipping path, or a person read the diff. `PROPORTION.md` names, rule by rule, which parts rely on
   people.
-- The rules come from 1 work project and 3 of my own over about a year, most of it built by one
-  developer. They are evidence of what worked there, not proof that they generalise. The
+- The rules come from my work and my own projects. They are evidence of what worked there, not proof
+  that they generalise. The
   real-repository validation shows that setting a project up is safe; it does not show the method pays
   for itself on someone else's team. `docs/pilot.md` is how a team finds out.
 - The validation copies tracked files only, so assets that exist only as ignored files were not tested.

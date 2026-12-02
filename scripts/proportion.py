@@ -151,7 +151,7 @@ def classify(changes: list[dict], cfg: dict | None) -> tuple[str, list[tuple[str
 
 # ----------------------------------------------------------------------------------- adaptations
 def adapt_questions(cfg: dict, grades: dict) -> list[str]:
-    """Problems with config `adapt`, phrased as questions to the owner (U19: an unknown field is an
+    """Problems with config `adapt`, phrased as questions to the project owner (U19: an unknown field is an
     error, not a no-op)."""
     entries = cfg.get("adapt")
     if entries is None:

@@ -30,7 +30,7 @@ ref    = "test/checkout/total.spec.ts"
 [[check]]
 clause = "C3"
 kind   = "human-accept"
-ref    = "store owner, 2026-10-02"
+ref    = "the user, 2026-10-02"
 note   = "tried three expired codes on staging; saw the warning, not an error page"
 
 [[check]]

@@ -23,7 +23,7 @@ Claude Code. All four went in (spec clauses C15 to C20, ambiguities A19 to A24, 
 
 ## Open
 
-- Nothing. Gate A1 was renewed by the owner on 2026-11-28 for the new samples (`csaw-AGENTS.md`,
+- Nothing. I renewed gate A1 on 2026-11-28 for the new samples (`csaw-AGENTS.md`,
   and `csaw-CLAUDE.md` as an import).
 
 ## Closed this session

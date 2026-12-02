@@ -2,7 +2,7 @@ name: CI
 
 # Every gate in gates.toml that can run without local data, on Linux and Windows, with every
 # control shown to go red. V1 (real-repository validation) needs local copies of private projects,
-# so it runs on the owner's machine only; its last result is in docs/validation.md.
+# so it runs on my machine only; its last result is in docs/validation.md.
 
 on:
   push:

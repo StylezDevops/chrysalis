@@ -55,5 +55,5 @@ note   = "test matrix runs C1–C5 on macOS arm64 and Windows x64 runners"
 [[check]]
 clause = "C1"
 kind   = "human-accept"
-ref    = "spec owner, 2026-10-03"
+ref    = "the user, 2026-10-03"
 note   = "automated MIDI CC sweep in Ableton at 96k/32 samples, 20 min, no dropouts, no lost events in the log"

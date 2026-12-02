@@ -339,7 +339,7 @@ role, an agent) and the routes or tools that write the same fact.
 - Docs state the promise once, for the whole family, and name any member that differs. They never
   state it for one member and leave the reader to assume it for the rest.
 
-Evidence: the owner's decision of 2026-11-27, in Substrate's local CLAUDE.md ("One promise, every implementation"), after Substrate R-321 kept a promise for one storage backend only; chrysalis R-11, where R-8 reached `worktree` but not `lusser parts`.
+Evidence: my decision of 2026-11-27, in Substrate's local CLAUDE.md ("One promise, every implementation"), after Substrate R-321 kept a promise for one storage backend only; chrysalis R-11, where R-8 reached `worktree` but not `lusser parts`.
 
 ---
 

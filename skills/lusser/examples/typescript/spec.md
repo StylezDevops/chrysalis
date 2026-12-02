@@ -18,8 +18,8 @@ Assumed p: 0.95
 ## Ambiguities
 
 - A1. Q: Round each line then sum, or sum then round? (They differ by up to n/2 pence.)
-      Resolution: Round each *component* (subtotal, discount, tax, shipping) independently, then sum. Matches what Stripe shows on the invoice. (spec owner, 2026-09-30)
+      Resolution: Round each *component* (subtotal, discount, tax, shipping) independently, then sum. Matches what Stripe shows on the invoice. (the user, 2026-09-30)
 - A2. Q: Does a percentage discount apply before or after a fixed discount if both are somehow present?
-      Resolution: Only one code per checkout; the schema rejects more than one. (spec owner, 2026-09-30)
+      Resolution: Only one code per checkout; the schema rejects more than one. (the user, 2026-09-30)
 - A3. Q: Is qty = 0 an error or a no-op line?
-      Resolution: Error (422); the client should not send it. (spec owner, 2026-09-30)
+      Resolution: Error (422); the client should not send it. (the user, 2026-09-30)

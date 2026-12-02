@@ -1,6 +1,6 @@
 # Piloting the method on a team
 
-The evidence behind Chrysalis comes from five projects, most of them built by one developer, and the
+The evidence behind Chrysalis comes from my work and my own projects, and the
 real-repository validation shows only that setting a project up is safe. It does not show that the
 method pays for itself on someone else's team. A pilot is how a team finds out, with numbers rather
 than impressions. This page says how to run one.

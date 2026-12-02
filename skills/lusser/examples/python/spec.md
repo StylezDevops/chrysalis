@@ -18,8 +18,8 @@ Assumed p: 0.95
 ## Ambiguities
 
 - A1. Q: "In the range", payout created date or arrival date?
-      Resolution: arrival_date, because that is what appears on the bank statement the accountant reconciles against. (spec owner, 2026-09-30)
+      Resolution: arrival_date, because that is what appears on the bank statement the accountant reconciles against. (the user, 2026-09-30)
 - A2. Q: Refunds and disputes appear as negative balance transactions, separate rows or netted into the sale row?
-      Resolution: Separate rows, negative gross, type preserved. The accountant asked for this explicitly. (spec owner, 2026-09-30)
+      Resolution: Separate rows, negative gross, type preserved. The accountant asked for this explicitly. (the user, 2026-09-30)
 - A3. Q: Non-GBP payouts?
-      Resolution: Out of scope; if any appear, they go to unmatched.csv with reason NON_GBP. (spec owner, 2026-09-30)
+      Resolution: Out of scope; if any appear, they go to unmatched.csv with reason NON_GBP. (the user, 2026-09-30)
