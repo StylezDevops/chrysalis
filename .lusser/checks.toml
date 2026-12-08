@@ -120,6 +120,12 @@ ref    = "hooks/test_no_heredoc_file_write.py"
 
 [[check]]
 clause = "C10"
+kind   = "spec-test"
+ref    = "hooks/test_review_written_script.py"
+note   = "a nudge, not a refusal: nudge cases and quiet cases stand for block and allow"
+
+[[check]]
+clause = "C10"
 kind   = "real-input"
 ref    = "hooks/test_block_piped_register.py"
 note   = "block cases include the exact commands from the 2026-09-22 incident and the false-positive shape it later produced"
