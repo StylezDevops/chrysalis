@@ -98,7 +98,7 @@ ambiguity in the spec before building, and ties every spec clause to a check.
 | `scripts/` | The tool, `chrysalis.py`: validate, config migrate, rules, inspect, plan, apply, classify, risk, doctor, gates, register check, worktree (new, finish, sweep), skills install, check. One module per command, none over 500 lines. Standard library only. |
 | `templates/` | What `apply` writes: AGENTS.md (with a CLAUDE.md that imports it), a CI workflow, initial.md, backlog, register, handover, ADR, Definition of Ready and Done, bug classes, names that do not exist, verification, fix, audit and change records, a pilot log, gates.toml and lusser files; plus a change request and runbook for live systems and a threat model where money, personal data or auth are involved. |
 | `skills/` | Agent skills: `chrysalis-init` plus 6 more (table below). |
-| `hooks/` | 5 hooks that refuse known mistakes (an unverified package install among them), an adapter (`check.py`) that runs them from any tool, and a git pre-commit form of the deferral-marker hook, each with tests. |
+| `hooks/` | 5 hooks that refuse known mistakes (an unverified package install among them), 1 that asks for a review of each script an agent writes, an adapter (`check.py`) that runs them from any tool, and a git pre-commit form of the deferral-marker hook, each with tests. |
 | `.pre-commit-hooks.yaml` | The deferral-marker hook for the pre-commit framework. |
 | `.github/workflows/ci.yml` | Every gate that needs no local data, with its control, on Linux and Windows; the quick start below on an empty project; the pre-commit hook run for real. |
 | `AGENTS.md`, `config_project.json`, `docs/handover.md` | This repo on its own method: `doctor` checks it (gate D1). |

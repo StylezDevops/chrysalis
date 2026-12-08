@@ -13,6 +13,13 @@ payload; `check.py` runs them for any other tool (below).
 | `no-heredoc-file-write.py` | writing a file with a cat/tee heredoc, and Python heredocs containing backslashes | files corrupted by halved backslashes through the Bash tool |
 | `block_deferral_markers.py` | an edit that adds TODO, FIXME, HACK, "for now" or a workaround marker to a source file, unless the marker's line cites a register row such as `(R-12)` | 30 "for now" comments in the in-work project hid placeholders that reported success |
 
+One hook asks rather than refuses. It reads the PostToolUse payload and adds context; its test has nudge cases and
+quiet cases instead of block and allow.
+
+| Hook | Asks for | Origin |
+|---|---|---|
+| `review_written_script.py` | a review of each script just written or edited (shell, PowerShell, batch, a script in a hooks, scripts or bin folder, an extensionless `#!` file): re-read it, list the inputs it must and must not match, run it against them, check its failure modes and the project's rules, and say what was fixed | the owner had to ask for a review after nearly every script an agent wrote, and every review found faults the agent had reported as done |
+
 ## Without Claude Code
 
 `check.py` builds the payload from plain arguments, runs the hooks and answers with an exit code: 0
@@ -23,6 +30,7 @@ allow. Point any agent's pre-command or post-edit hook, an editor task or a CI s
 python CHRYSALIS/hooks/check.py command "<shell command>"   # piped gate output, undeclared npx, unverified installs, heredoc writes
 python CHRYSALIS/hooks/check.py file PATH [PATH ...]         # deferral markers added since HEAD
 python CHRYSALIS/hooks/check.py staged                       # deferral markers in the staged change
+python CHRYSALIS/hooks/check.py review PATH [PATH ...]       # the review checklist for each script (always exit 0)
 python CHRYSALIS/hooks/check.py --json command "<cmd>"       # {"decision": ..., "hook": ..., "reason": ...}
 ```
 
@@ -100,6 +108,14 @@ Chrysalis never edits `.claude/settings.json` for you. Add this to the project's
       {
         "hooks": [
           {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/review_written_script.py\"", "timeout": 10}
         ]
       }
     ]
