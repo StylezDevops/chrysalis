@@ -7,7 +7,7 @@ payload; `check.py` runs them for any other tool (below).
 
 | Hook | Refuses | Origin |
 |---|---|---|
-| `block_piped_register.py` | piping a gate or CI script's output, which throws away its exit code | a red build pushed to main on a piped "exit 0" |
+| `block_piped_register.py` | piping a gate or CI script's output, which throws away its exit code; running one without capturing its exit code; pushing or merging while the last run is red | a red build pushed to main on a piped "exit 0" |
 | `block_undeclared_npx.py` | `npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx` on a tool the project has not installed | `npx prettier` downloaded a formatter and reflowed about 240 untouched lines |
 | `block_unverified_install.py` | installing a package (npm, pnpm, yarn, bun, pip, uv, poetry, pipx, cargo, go, gem, composer, dotnet) that no manifest declares and `docs/dependencies.md` has no human-approved entry for | agents name packages that do not exist and attackers register them; the npm-slopsquat-guard skill was advice until this made its check a precondition |
 | `no-heredoc-file-write.py` | writing a file with a cat/tee heredoc, and Python heredocs containing backslashes | files corrupted by halved backslashes through the Bash tool |
@@ -81,15 +81,38 @@ Chrysalis never edits `.claude/settings.json` for you. Add this to the project's
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit|mcp__serena__.*",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|mcp__serena__.*",
         "hooks": [
-          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_deferral_markers.py\"", "timeout": 10}
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_deferral_markers.py\"", "timeout": 10},
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
         ]
       }
     ]
   }
 }
 ```
+
+`block_piped_register.py` is registered on three events and works out which from the payload. On
+PostToolUse it reads the `EXIT:` line a register run printed and records a red one in
+`.claude/state/gate_status.json`; on PreToolUse it then refuses `git push` and `gh pr merge` until a
+rerun exits 0; on Stop it refuses to end a turn on a red run that has been neither fixed nor raised with
+the owner. Registered on PreToolUse alone it still refuses pipes and uncaptured runs, but never sees a
+result, so nothing is ever red. It imports `register_commands.py` from its own folder; copy both.
 
 Each hook reads the tool call as JSON on stdin and prints a `deny` decision, or nothing. A payload it
 cannot read is let through rather than blocked. That is a deliberate exception to U17: a hook that
