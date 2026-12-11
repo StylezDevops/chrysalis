@@ -96,3 +96,7 @@ Append-only. One entry per production defect.
 - Checks that covered C3: spec-test, human-accept
 - What they missed and why: acceptance used a single submit; retry path never exercised. Add real-input replay of double-submits.
 ```
+
+The Parts line names each escaped part by its ledger number and kind. `lusser check` counts those kinds
+against every part of that kind in `parts.md` and `history/*.md` and prints the measured p per kind
+beside the assumed p. The verdict still uses the assumed p.

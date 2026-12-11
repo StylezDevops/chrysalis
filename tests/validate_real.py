@@ -38,11 +38,11 @@ BASE_RISK = {"live_production": False, "handles_money": False, "handles_personal
 
 def config(name, description, problem, users, stage, existing, languages, platforms, critical=None, **risk):
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "project": {"name": name, "title": name, "description": description, "problem": problem,
                     "users": users},
         "stage": stage,
-        "repo": {"existing": existing, "default_branch": "main"},
+        "repo": {"existing": existing, "default_branch": "main", "commit_identities": ["dev@example.com"]},
         "stack": {"languages": languages, "platforms": platforms},
         "risk": dict(BASE_RISK, **risk),
         "ci": {"remote": "on-request"},

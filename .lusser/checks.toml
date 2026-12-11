@@ -262,3 +262,21 @@ clause = "C21"
 kind   = "spec-test"
 ref    = "hooks/test_block_deferral_markers.py"
 note   = "edits through 3 tools the hook was never told about are refused; a read, a search, a marker removed and a docs file are allowed"
+
+[[check]]
+clause = "C22"
+kind   = "spec-test"
+ref    = "tests/test_release.py"
+note   = "written from A29 to A31 before the code, 16 tests seen red; sabotages push-ignores-tree and push-ignores-identity are caught by name"
+
+[[check]]
+clause = "C22"
+kind   = "real-input"
+ref    = "tests/test_release.py"
+note   = "RealPush: git itself runs the installed pre-push hook during a push to a bare remote; refused with no gate run, accepted after one"
+
+[[check]]
+clause = "C23"
+kind   = "spec-test"
+ref    = "tests/test_lusser.py"
+note   = "measured p per kind over the current and history ledgers, no escapes said plainly, an unknown kind reported; seen red first"

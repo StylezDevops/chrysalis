@@ -4,7 +4,7 @@ Context: the method already exists across my projects, including MIDAS, Substrat
 CHRYSOS (see docs/discovery.md). This repo extracts it into 1 canonical, configurable source
 that can be cloned into a new project or laid over an existing one without damaging it.
 
-Budget: 7 parts
+Budget: 8 parts
 Assumed p: 0.95
 
 ## Clauses
@@ -31,6 +31,8 @@ Assumed p: 0.95
 - C20. The control packs (PACKS.md: K11 infrastructure, K12 schema migrations) are selected from config like any K rule and cite real defects. Infrastructure files are C2 whatever the config says. A simulation in Docker shows, on real tools, every selected policy catching its planted violation by finding ID across Kubernetes, Terraform, Bicep, ARM and Dockerfiles, a captured plan, a verified deploy to a throwaway cluster with its NetworkPolicy enforced and shown to be the cause, a broken release rolled back, and a migration run up, up, down and up on Postgres.
 
 - C21. No rule, template or hook depends on a named tool. Tools are named by the job they do; at the start of a session the agent records in the handover which tool it took for each job, or that it has none and what it does instead. The deferral-marker hook recognises an edit by the shape of its input, so it holds for any code tool.
+- C22. [critical] A push carries its proof. A git pre-push hook, reading config_project.json and gates.toml from the commit being pushed, refuses the push unless every pushed commit's author and committer address is in repo.commit_identities, and every automated gate not marked `before_push = false` (with a reason) last passed in a `gates run` on that exact tree from a clean working copy. Config schema 2 requires repo.commit_identities; the migration from 1 leaves it for the owner to answer.
+- C23. `lusser check` prints, beside the assumed p, a measured p per part kind: 1 minus the parts of that kind named in escapes.md over the parts of that kind in every ledger, current and history, with both counts. The verdict still uses the assumed p.
 
 ## Ambiguities
 
@@ -90,3 +92,13 @@ Assumed p: 0.95
       Resolution: Approved; budget 71. (human, 2026-12-11)
 - A28. Q: At 71 parts the ledger gives 2.6% at p=0.95, and "proven" is not available for this repo's own parts. Which real cuts, and should the ledger stay cumulative or be per change, as U10 already scales lusser?
       Resolution: "Move non-method skills" and "Per change (Recommended)". The 71-row ledger is closed in .lusser/history/; this change's budget is the 7 parts approved in A27, of which the client-delivery skill has since left the repo. (human, 2026-12-11)
+- A29. Q: Release check, identity: which commit authors and committers may be pushed: an allowed list in config, a withheld-name scan, or both?
+      Resolution: "Allowed list (Recommended)": a config key lists the addresses; anything else is refused. (human, 2026-12-11)
+- A30. Q: Release check, gates: which gates must have passed on the exact tree being pushed: all with opt-out, only opted-in, or what classify says?
+      Resolution: "All, with opt-out (Recommended)": every automated gate unless gates.toml marks it before_push = false with a reason. (human, 2026-12-11)
+- A31. Q: What enforces the release check: a git pre-push hook, or the agent hook only?
+      Resolution: "Git pre-push hook (Recommended)", plus check.py; it reads the run records gates run writes and never runs gates itself. (human, 2026-12-11)
+- A32. Q: When should lusser use a measured p instead of the assumed 0.95?
+      Resolution: "Show both, replace nothing (Recommended)": the verdict keeps the assumed p; measured p per kind is printed beside it with its sample. (human, 2026-12-11)
+- A33. Q: Part budget for this change (release check and measured p), 6 parts planned?
+      Resolution: "8 (Recommended)". (human, 2026-12-11)

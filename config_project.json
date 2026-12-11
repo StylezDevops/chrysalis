@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": {
     "name": "chrysalis",
     "title": "Chrysalis",
@@ -17,7 +17,10 @@
   "stage": "pre-release",
   "repo": {
     "existing": true,
-    "default_branch": "main"
+    "default_branch": "main",
+    "commit_identities": [
+      "94297031+StylezDevops@users.noreply.github.com"
+    ]
   },
   "stack": {
     "languages": [

@@ -48,6 +48,18 @@ To install it in a project, put this in `.git/hooks/pre-commit` (or in a folder 
 exec python "CHRYSALIS/hooks/git_pre_commit.py"
 ```
 
+`git_pre_push.py` refuses a push (C22) unless every new commit's author and committer address matches
+`repo.commit_identities` and every automated gate not marked `before_push = false` last passed, in a
+`gates run` from a clean working copy, on the exact tree being pushed. It reads both files from the
+commit, not the working copy, and never runs a gate itself. Put this in `.git/hooks/pre-push`:
+
+```sh
+#!/bin/sh
+exec python "CHRYSALIS/hooks/git_pre_push.py" "$@"
+```
+
+`python hooks/check.py push` says the same about HEAD without pushing.
+
 The other 4 hooks guard shell commands an agent runs, so they have no git equivalent; `check.py command` runs them for any agent.
 
 Run the tests:

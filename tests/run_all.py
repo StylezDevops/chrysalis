@@ -39,6 +39,8 @@ INJECTIONS = {
     "worktree-keep-build-dir": ("chrysalis", "C12"),
     "worktree-sweep-skip-merge-check": ("chrysalis", "C12"),
     "check-ignores-evidence": ("chrysalis", "C1"),
+    "push-ignores-tree": ("chrysalis", "C22"),
+    "push-ignores-identity": ("chrysalis", "C22"),
     "classify-always-c0": ("governance", "C15"),
     "check-ignores-file-size": ("governance", "C15"),
     "register-ignores-dates": ("governance", "C16"),
@@ -84,7 +86,7 @@ def run_suite(name, sabotage=None):
         if sabotage and sabotage not in ("hooks-allow-all", "lusser-no-ambiguity"):
             env["CHRYSALIS_SABOTAGE"] = sabotage
         if name == "chrysalis":
-            return run_unittest("tests.test_chrysalis tests.test_checks tests.test_worktrees tests.test_boundaries tests.test_infra_sim tests.test_tooling", env, log)
+            return run_unittest("tests.test_chrysalis tests.test_checks tests.test_worktrees tests.test_boundaries tests.test_infra_sim tests.test_tooling tests.test_release", env, log)
         if name == "governance":
             return run_unittest("tests.test_governance tests.test_generated_ci tests.test_config_model", env, log)
         if name == "evidence":

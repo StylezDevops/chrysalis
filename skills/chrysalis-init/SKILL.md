@@ -85,4 +85,5 @@ document mentions it.
 - It never commits, pushes, deletes or rewrites anything in REPO.
 - It does not install hooks into `.claude/settings.json`. If the user wants the hooks from
   `CHRYSALIS/hooks/`, show them the settings snippet in `CHRYSALIS/hooks/README.md` and let them add it.
+  The same goes for the git pre-push hook that checks commit identities and gate runs.
 - It does not read or copy files that look like secrets or keys; `inspect` skips them by name.

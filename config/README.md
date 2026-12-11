@@ -17,6 +17,7 @@ own sake.
 | `stage` | `new`, `pre-release` or `live` | yes | K2 (no compatibility code before release) |
 | `repo.existing` | bool | yes | contradiction check against `stage` |
 | `repo.default_branch` | string | no | worktree base |
+| `repo.commit_identities` | list of strings | yes | the addresses that may author or commit a pushed commit; `*` patterns such as `*@users.noreply.github.com` match many (`hooks/git_pre_push.py`, C22). `config migrate` to schema 2 leaves it for the owner to answer |
 | `stack.languages` | list of strings | yes | `initial.md`, `CLAUDE.md` |
 | `stack.frameworks` | list of strings | no | `initial.md` |
 | `stack.platforms` | list of strings | no | K6 when it contains `web` |

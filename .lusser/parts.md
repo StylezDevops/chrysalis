@@ -4,14 +4,13 @@ One ledger per change (METHOD U10, A28). Earlier changes are in `.lusser/history
 not as planned. Documentation is not a part: nothing executes it and no kind fits it. Tests and
 fixtures are checks, not parts.
 
-Change: tools named by job (C21, A26), and the faults found while placing the client-delivery skill
-(R-33 to R-37). Opened 2026-12-11.
+Change: a push carries its proof (C22), and lusser shows measured p beside the assumed one (C23).
+Opened 2026-12-11; budget 8 (A33).
 
 | # | Part | Kind | Justification | Proven |
 |---|------|------|---------------|--------|
-| 1 | tools named by job: U12 text, handover and AGENTS templates, chrysalis-init, deferral hook judged by input shape | module | C21 (A26) | no |
-| 2 | fix R-33: the piped-register hook test drives the three-event hook | rework | C10 | no |
-| 3 | fix R-34: check.py sends the event, and the hook reads none as PreToolUse | rework | C18, U17 | no |
-| 4 | fix R-35: the piped-register wording moved to hooks/piped_register_text.py | rework | U9 line limit | no |
-| 5 | fix R-36: the deep-tree boundary test fits a default Windows path | rework | C6 | no |
-| 6 | fix R-37: lusser check prints "nothing" for an uncovered clause | rework | U13 | no |
+| 1 | repo.commit_identities: schema 2, required, a migration that leaves it for the owner | schema-change | C22 (A29) | no |
+| 2 | before_push and before_push_reason in gates.toml, checked when it loads | config | C22 (A30) | no |
+| 3 | gates run writes a record of its tree, clean copy before and after, and results | module | C22 | no |
+| 4 | release.check_push, hooks/git_pre_push.py and check.py push | module | C22 (A31) | no |
+| 5 | lusser check prints measured p per part kind from escapes over every ledger | module | C23 (A32) | no |

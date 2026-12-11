@@ -9,6 +9,9 @@
 # Run the gates:     python "{{framework_path}}/scripts/chrysalis.py" gates run
 # Prove the gates:   python "{{framework_path}}/scripts/chrysalis.py" gates run --controls
 #
+# A push must carry a passing clean run of every automated gate on its exact tree (hooks/git_pre_push.py).
+# A gate that cannot run on every machine says so: before_push = false, with before_push_reason.
+#
 # Add a gate when a defect shows a class of fault that no existing gate can see (U3).
 # Commands are TOML literal strings (single quotes) so Windows paths need no escaping.
 

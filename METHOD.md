@@ -185,7 +185,9 @@ building, a part budget, and checks that fail differently from an agent. C1 work
 `templates/lusser/spec-minimal.md` (1 clause, 1 check, budget 1 or 2); C2 work has a full spec. A C0
 change needs no spec: its commit message states what it claims and the check that shows it. `lusser
 check` must pass before C1 or C2 work is called done. The part budget and ledger belong to the change:
-when it closes, its ledger moves to `.lusser/history/` and the next starts at zero.
+when it closes, its ledger moves to `.lusser/history/` and the next starts at zero. `lusser check`
+prints p measured per part kind, from escapes over every ledger, beside the assumed p; the verdict
+uses the assumed one.
 
 Evidence: .lusser/ in CHRYSOS and Substrate; decisions A10, A20 and A28 in this repo's .lusser/spec.md.
 
@@ -220,6 +222,8 @@ Evidence: register-loop skill (85% threshold); CHRYSOS docs/HANDOVER-*.md; A26 (
 - A tool reporting success is a claim. Check the effect.
 - A number that was not measured says so. A progress note names what was not verified.
 - A count of the places that comply proves nothing without a search for the places that do not.
+- A push carries its proof: `hooks/git_pre_push.py` refuses a commit by anyone outside
+  `repo.commit_identities` and a tree the gates did not last pass on from a clean copy.
 
 Evidence: CHRYSOS memories the-worktree-agent-brief and trust-the-number-not-the-prose; CHRYSOS hooks block_piped_register and block_coupled_push; the in-work project's "656 sites, all compliant" audit and its progress notes that say what was asserted and what was not.
 
