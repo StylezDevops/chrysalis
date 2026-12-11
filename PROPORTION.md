@@ -37,7 +37,7 @@ may lower it below what the diff shows: `classify --declared C0` fails when the 
 | U9 | control | in full | in full | in full | the project's docs-currency gate, if it has one; people |
 | U10 | scaled | the commit states the claim and the check that shows it | a minimal lusser spec | a full lusser spec | `lusser check`; `classify` says which applies |
 | U11 | scaled | none | an ADR when the change makes a lasting decision | an ADR for a lasting decision, with the cheaper option priced | people |
-| U12 | practice | none | the handover rewritten at the end of the session | the handover rewritten at the end of the session | `doctor` checks the handover exists |
+| U12 | practice | none | the handover rewritten at the end of the session | the handover rewritten at the end of the session | `doctor` checks the handover exists; people check the tools it names are the ones the session had |
 | U13 | control | in full | in full | in full | the `block_piped_register` hook; people |
 | U14 | control | in full | in full | in full | people |
 | U15 | scaled | the build, the unit tests and the fast static checks | also the gates the change touches | also the full gate set | `classify` lists them; people run them |

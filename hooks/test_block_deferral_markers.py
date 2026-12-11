@@ -45,6 +45,24 @@ BLOCK = [
                                           "content": f"x = 1  # {TODO}: remove\ny = 2  # {TODO}\n"}},
 ]
 
+# C21: edit tools the hook has never been told about are judged by the shape of their input, not by
+# their name, so a project on another code tool keeps the same promise.
+BLOCK += [
+    {"tool_name": "mcp__codetool__write_file", "tool_input": {"path": "src/a.py", "content": f"# {TODO}\n"}},
+    {"tool_name": "mcp__other__replace_text",
+     "tool_input": {"file": "web/b.ts", "old_text": "a()", "new_text": f"a() // {WORKAROUND}"}},
+    {"tool_name": "mcp__ide__insert_after_symbol",
+     "tool_input": {"relative_path": "lib/c.go", "name_path": "Run", "body": f"// {FOR_NOW}\n"}},
+]
+
+ALLOW_SHAPES = [
+    {"tool_name": "mcp__codetool__read_file", "tool_input": {"path": "src/a.py"}},
+    {"tool_name": "mcp__codetool__search", "tool_input": {"path": "src/a.py", "pattern": TODO}},
+    {"tool_name": "mcp__other__replace_text",
+     "tool_input": {"file": "web/b.ts", "old_text": f"a() // {WORKAROUND}", "new_text": "a()"}},
+    {"tool_name": "mcp__docs__write_file", "tool_input": {"path": "docs/plan.md", "content": f"{TODO}\n"}},
+]
+
 BLOCK += [
     edit("src/sync.py", "a", f"x = 1  # {MK}(R12) no dash, not a row ID"),
     edit("src/sync.py", "a", f"x = 1  # {MK} see R-12 without brackets"),
@@ -63,7 +81,7 @@ ALLOW = [
     {"tool_name": "Write", "tool_input": {"file_path": str(EXISTING),
                                           "content": f"x = 1  # {TODO}: remove\ny = 2\n"}},
     {"tool_name": "Bash", "tool_input": {"command": f"echo '{TODO}' > notes.py"}},
-]
+] + ALLOW_SHAPES
 
 
 def citation_cases() -> int:

@@ -202,7 +202,7 @@ def cmd_check(args) -> int:
               f"   (need p>={needed_p(n, 0.5):.3%} per part for even odds)")
     print("  coverage:")
     for cl, info in clauses.items():
-        kinds = ", ".join(sorted(cov[cl])) or ", "
+        kinds = ", ".join(sorted(cov[cl])) or "nothing"
         strong = cov[cl] - WEAK
         flag = "!" if not strong else ("~" if strong == {"spec-test"} else " ")
         crit = " [critical]" if info["critical"] else ""

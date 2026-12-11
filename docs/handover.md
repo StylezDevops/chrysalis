@@ -11,22 +11,36 @@ Rewritten at the end of every session (U12). Read it first.
 5. `python scripts/chrysalis.py doctor --repo . --release` passes (gate D1).
 6. A part-budget change or an ambiguity resolution is written only after a human gives it.
 
-## Where it stopped (2026-11-28)
+## Tools this session (2026-12-11)
 
-An outside review asked for proportion, honest deferral, wider enforcement and independence from
-Claude Code. All four went in (spec clauses C15 to C20, ambiguities A19 to A24, budget 62):
+- Reading code by symbol: none available; files read whole or in ranges, searched first.
+- Trimming command output: none available; long output redirected to a file, its exit code read, then
+  its tail.
+- Searching: the agent's built-in file and content search.
+- Editing: the agent's built-in edit and write tools.
 
-- `PROPORTION.md`: rule grades, change classes C0 to C2, what enforces each rule, adaptations.
-- `classify`, `doctor`, `skills install`; register states SCHEDULED and ACCEPTED; `--release`.
-- AGENTS.md as the generated contract, CLAUDE.md importing it, a CI workflow template.
-- `hooks/check.py`, `.pre-commit-hooks.yaml`, `docs/pilot.md`.
+## Where it stopped (2026-12-11), uncommitted
+
+- C21 (A26): tools named by job, never by product. U12, the handover and AGENTS templates and
+  `chrysalis-init` say so; the deferral-marker hook judges any edit tool by its input's shape;
+  `tests/test_tooling.py` fails if a rule, template or hook names a product tool.
+- R-33 to R-37 closed: the three-event piped-register hook (61d7e0a) had a test calling a removed
+  function, let every command through `check.py`, and was over 500 lines; the deep-tree test broke on
+  Windows without long paths; `lusser check` printed `, ` for an uncovered clause.
+- A28: the cumulative ledger (71 parts, 2.6%) is closed in `.lusser/history/`; each change now has its
+  own ledger and budget (U10). This change: 6 parts of 7.
+- audio-plugin-audit, npm-slopsquat-guard and client-delivery moved out of the repo to
+  `agent-skills`, a folder beside this checkout (a local git repo, nothing committed). The worktree procedure
+  moved from METHOD.md to `docs/worktrees.md` to keep METHOD.md under its size limit.
 
 ## Open
 
-- Nothing. Gate A1 was renewed by the owner on 2026-11-28 for the new samples (`csaw-AGENTS.md`,
-  and `csaw-CLAUDE.md` as an import).
+- The commit, and closing this change's ledger into `.lusser/history/` once it lands.
+- client-delivery's own `.lusser/` fails until its clauses have checks by people or real data; its R7
+  and R9 record defects in lusser files where a Chrysalis project uses the register (U8).
+- Gate A1 was renewed by the owner on 2026-11-28; nothing new waits on it.
 
-## Closed this session
+## Closed 2026-11-28
 
 - R-12: `scripts/chrysalis.py` (1,341 lines) split into 14 modules by responsibility, and
   `tests/test_chrysalis.py` (768) into 3 files. `chrysalis.py check` (gate F1) now fails on any Python

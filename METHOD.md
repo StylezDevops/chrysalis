@@ -184,9 +184,10 @@ Work of class C1 or C2 has a `.lusser/` spec: numbered clauses, ambiguities reso
 building, a part budget, and checks that fail differently from an agent. C1 work may use
 `templates/lusser/spec-minimal.md` (1 clause, 1 check, budget 1 or 2); C2 work has a full spec. A C0
 change needs no spec: its commit message states what it claims and the check that shows it. `lusser
-check` must pass before C1 or C2 work is called done.
+check` must pass before C1 or C2 work is called done. The part budget and ledger belong to the change:
+when it closes, its ledger moves to `.lusser/history/` and the next starts at zero.
 
-Evidence: .lusser/ in CHRYSOS and Substrate. Made mandatory for all work on 2026-11-25; scaled by class on 2026-11-28 after an outside review found it heavier than small work needs.
+Evidence: .lusser/ in CHRYSOS and Substrate; decisions A10, A20 and A28 in this repo's .lusser/spec.md.
 
 ### U11. Decisions carry their reasons
 
@@ -203,11 +204,12 @@ Evidence: CHRYSOS decisions/ (184 ADRs) and AGENTS.md "Decisions"; CHRYSOS memor
 
 ### U12. Sessions hand over
 
-Write the handover before context runs out (threshold 85%). The handover carries the loop itself,
-verbatim, plus where work stopped and what is open. Every session starts by reading it and closes by
-rewriting it, including sessions that changed nothing.
+Write the handover before context runs out (threshold 85%). It carries the loop itself, verbatim, plus
+where work stopped and what is open. Every session reads it first and rewrites it last, even one that
+changed nothing. Tools are named by job, never by product: the handover says what the session took for
+each job, or that it has none.
 
-Evidence: register-loop skill (85% threshold); CHRYSOS docs/HANDOVER-*.md.
+Evidence: register-loop skill (85% threshold); CHRYSOS docs/HANDOVER-*.md; A26 (2026-12-11).
 
 ### U13. A report is a claim
 
@@ -253,20 +255,8 @@ Default: one builder at a time. The cap on concurrent agents is `agents.max_para
 Delegation pays only when the package is large enough to cover the agent re-reading the project rules,
 and isolated enough not to need reconciling. Read-only audits are the best use.
 
-Worktree procedure:
-
-1. Create the worktree from the current `main`, then have the agent fast-forward and report its base.
-2. Give it its own build directory, ports, database and temp folders.
-3. It must not run the full gate set, push, or edit shared registration files. It returns the exact
-   text for each shared file and the main session applies it.
-4. If an editor tool is bound to the main checkout (for example Serena), the agent uses it for reading
-   only.
-5. After merging, the main session runs `git status --porcelain` and `git diff --exit-code` on its own
-   checkout, then removes the worktree, its branch and its build directory with
-   `chrysalis.py worktree finish NAME --build-dir DIR`. DIR is deleted outright, so it must be a
-   disposable build folder; a symlink, the repo, the worktree or a folder inside them is refused.
-6. At the end of a session, `chrysalis.py worktree sweep` lists every merged agent branch
-   (`agent/*`, `worktree-agent-*`) and its worktree; `--apply` removes them. Unmerged or dirty ones stay.
+A worktree agent follows `docs/worktrees.md` in the Chrysalis checkout: its own base, build folder,
+ports and database; no full gate run, push or shared-file edit; cleanup with `chrysalis.py worktree`.
 
 Do not use worktrees when every package touches the same files, when the build tree or machine-wide
 processes cannot be isolated, or when the work fits in the main session.

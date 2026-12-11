@@ -101,6 +101,14 @@ class Check(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("C1 covered by", r.stdout)
 
+    def test_L_an_uncovered_clause_reads_nothing_in_the_coverage_list(self):
+        # R-37: the coverage line printed ", " for a clause with no checks.
+        with Repo(checks="") as d:
+            r = lusser(d, "check")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^   ! C1: nothing$")
+            self.assertNotRegex(r.stdout, r"(?m)C\d+: , $")
+
     def test_L_critical_clause_needs_a_strong_kind(self):
         checks = GOOD_CHECKS.replace('kind = "real-input"\nref = "tests/fixtures/tree.txt"',
                                      'kind = "spec-test"\nref = "tests/test_greet.py"')

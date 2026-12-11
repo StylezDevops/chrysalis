@@ -57,7 +57,7 @@ def run_hook(name: str, payload: dict) -> str | None:
 
 
 def check_command(command: str) -> tuple[str, str] | None:
-    payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+    payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}}
     for name in COMMAND_HOOKS:
         reason = run_hook(name, payload)
         if reason:

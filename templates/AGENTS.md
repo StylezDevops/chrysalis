@@ -15,7 +15,8 @@ to its own checkout.
 1. `initial.md` in this repo: purpose, users, constraints, risks.
 2. The method: `{{framework_path}}/PROPORTION.md` first, then `{{framework_path}}/METHOD.md` for the
    rule IDs below. Their text lives there only; this file does not repeat it.
-3. `docs/handover.md`: where the last session stopped.
+3. `docs/handover.md`: where the last session stopped. Fill in its "Tools this session" from what your
+   own tool list offers; nothing in this project assumes a particular code or output tool.
 4. `docs/names-that-do-not-exist.md`: names agents have invented here, and the real ones.
 5. `~/.claude/engineering-guardrails.md`, or your tool's equivalent: general code-writing guardrails.
 
