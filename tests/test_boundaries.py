@@ -71,7 +71,7 @@ class HostilePaths(unittest.TestCase):
     def test_C6_inspect_survives_a_symlink_loop_and_a_deep_tree(self):
         with tempdir() as d:
             repo = make_git_repo(pathlib.Path(d) / "repo", {"a.txt": "a\n"})
-            # One-letter folders (R-36): 60 levels stay under Windows' 260-character path limit, which
+            # One-letter folders (R-35): 60 levels stay under Windows' 260-character path limit, which
             # applies unless the machine has LongPathsEnabled. The test is about depth, not length.
             deep = repo
             for _ in range(60):

@@ -95,11 +95,12 @@ ambiguity in the spec before building, and ties every spec clause to a check.
 | `docs/discovery.md` | How the rules were found: which projects, which files, what was inferred. |
 | `docs/pilot.md` | How a team pilots the method and measures its overhead before adopting it. |
 | `docs/worktrees.md` | The worktree procedure behind U16: base, isolation, what a worktree agent may not do, cleanup. |
+| `docs/push-proof.md` | Why a push must carry its proof, how the pre-push hook checks commit identities and gate runs, and how lusser measures p per part kind. |
 | `config/` | `config_project.json` fields and a filled example. |
 | `scripts/` | The tool, `chrysalis.py`: validate, config migrate, rules, inspect, plan, apply, classify, risk, doctor, gates, register check, worktree (new, finish, sweep), skills install, check. One module per command, none over 500 lines. Standard library only. |
 | `templates/` | What `apply` writes: AGENTS.md (with a CLAUDE.md that imports it), a CI workflow, initial.md, backlog, register, handover, ADR, Definition of Ready and Done, bug classes, names that do not exist, verification, fix, audit and change records, a pilot log, gates.toml and lusser files; plus a change request and runbook for live systems and a threat model where money, personal data or auth are involved. |
-| `skills/` | Agent skills: `chrysalis-init` plus the 4 the method uses (table below). |
-| `hooks/` | 5 hooks that refuse known mistakes (an unverified package install among them), an adapter (`check.py`) that runs them from any tool, and a git pre-commit form of the deferral-marker hook, each with tests. |
+| `skills/` | Agent skills: `chrysalis-init` plus 6 more (table below). |
+| `hooks/` | 5 hooks that refuse known mistakes (an unverified package install among them), 1 that asks for a review of each script an agent writes, an adapter (`check.py`) that runs them from any tool, a git pre-commit form of the deferral-marker hook, and a git pre-push hook that refuses a push without a passing gate run on its tree or by an unlisted identity, each with tests. |
 | `.pre-commit-hooks.yaml` | The deferral-marker hook for the pre-commit framework. |
 | `.github/workflows/ci.yml` | Every gate that needs no local data, with its control, on Linux and Windows; the quick start below on an empty project; the pre-commit hook run for real. |
 | `AGENTS.md`, `config_project.json`, `docs/handover.md` | This repo on its own method: `doctor` checks it (gate D1). |
@@ -196,7 +197,8 @@ instructions to `AGENTS.md`, which most coding agents read; the generated `CLAUD
 The hooks read Claude Code's payload, but `hooks/check.py` runs every one of them from plain arguments
 (`check.py command "<cmd>"`, `check.py file PATH`, `check.py staged`) and answers with an exit code,
 so any agent's hook setting, an editor task or CI can call them. The deferral-marker hook also ships as
-a git pre-commit hook and for the pre-commit framework. Swap in whatever you prefer: a
+a git pre-commit hook and for the pre-commit framework, and `hooks/git_pre_push.py` (or `check.py push`)
+checks a push against the gate records and `repo.commit_identities`. Swap in whatever you prefer: a
 different agent, editor, output filter or code index. The in-work project shows it carries over: the
 method started there, in VS Code with AI extensions, before any of these tools were in use.
 
@@ -204,6 +206,14 @@ What matters is the thinking behind the method. The agent does not mark its own 
 counts once it has been seen to fail. A defect becomes structure. A missing input stops the work. A
 claim needs evidence. Any tool that helps you hold to those is a good fit; one that gets in the way is
 not.
+
+## A push carries its proof
+
+A push leaves the machine only with its proof. Every new commit is by an address the owner listed in
+`repo.commit_identities`, and every automated gate passed in a clean `gates run` on the exact tree
+being pushed. A gate that cannot run everywhere opts out with `before_push = false` and a reason.
+`lusser check` also prints the part reliability it measures from recorded escapes, per part kind,
+beside the assumed p. `docs/push-proof.md` explains why, how, and what neither does.
 
 ## Infrastructure and migrations
 
@@ -323,19 +333,19 @@ V1, last run on 2026-11-28 with Python 3.14. Each line can be re-run with its co
 
 | Check | Command | Result |
 |---|---|---|
-| Spec tests for clauses C1 to C14 and C21, and boundary tests | `python tests/run_all.py --only chrysalis` | 104 tests, all pass, 2 skipped (no symlinks on this machine) |
+| Spec tests for clauses C1 to C14, C21 and C22, and boundary tests | `python tests/run_all.py --only chrysalis` | 121 tests, all pass, 2 skipped (no symlinks on this machine) |
 | Spec tests for clauses C15 to C19 (proportion, fault states, doctor, portability, config model) | `python tests/run_all.py --only governance` | 58 tests, all pass, 1 skipped |
-| lusser tests | `python tests/run_all.py --only lusser` | 19 tests, all pass |
-| Hook tests | `python tests/run_all.py --only hooks` | 90 block and 68 allow cases, 0 wrong |
+| lusser tests | `python tests/run_all.py --only lusser` | 22 tests, all pass |
+| Hook tests | `python tests/run_all.py --only hooks` | 83 block and 68 allow cases, 12 review nudges and 14 quiet cases, 0 wrong |
 | Evidence: cited files exist and hold their quotes | `python tests/run_all.py --only evidence` | 3 tests, all pass |
-| Each of 20 deliberate defects is caught by a test naming its clause | `python tests/run_all.py --sweep` | 20 of 20 caught |
+| Each of 22 deliberate defects is caught by a test naming its clause | `python tests/run_all.py --sweep` | 22 of 22 caught |
 | `apply` on copies of 4 real repositories and 1 new project (2026-11-28) | `python tests/validate_real.py` | 0 files changed or deleted across 5,724; all 5 pass; see `docs/validation.md` |
 | 9 automated gates, including D1 (this repo passes its own `doctor --release`) | `python scripts/chrysalis.py gates run` | 7 pass on 2026-12-11; I1 (Docker) and V1 (local copies) passed on 2026-11-28 |
 | Every gate's control goes red, and its output shows the gate's own finding for the planted defect | `python scripts/chrysalis.py gates run --controls` | 7 of 7 red on 2026-12-11, each for the right reason; I1 and V1 on 2026-11-28 |
-| Spec coverage and part budget | `python skills/lusser/scripts/lusser.py check` | OK; 21 clauses covered; this change 6 of 7 parts (73.5% at p=0.95), earlier ledgers in `.lusser/history/` |
+| Spec coverage and part budget | `python skills/lusser/scripts/lusser.py check` | OK; 23 clauses covered; this change 5 of 8 parts (77.4% at p=0.95), earlier ledgers in `.lusser/history/`; no escapes recorded over 82 parts |
 | The deferral hook through the real pre-commit framework | `bash tests/precommit_real.sh` | refuses an uncited marker, allows a cited one (CI) |
 
-37 defects have been found in Chrysalis itself and fixed with regression tests: 3 by the
+36 defects have been found in Chrysalis itself and fixed with regression tests: 3 by the
 real-repository run; 2 where a byte-order mark written by PowerShell broke file reading; 2 by running
 the suites in a fresh clone before CI was added (a skipped test reported as a pass, and the validation
 crashing instead of skipping); 3 from an outside code review (worktrees ignoring the configured
@@ -348,7 +358,7 @@ going red, so every gate now declares the finding its control must show; and 5 f
 review: `worktree finish` would delete a build folder inside the repository, `.git` included; a gate with
 no id passed validation; a mistyped `--only` reported green; `apply` could write through a symlinked
 folder to outside the repository; and the sensitive risk flags did not reach the change classifier.
-8 more came from a further review and the tests it led to: a hanging gate ended the run with a traceback; a symlinked build folder had its target deleted; the install guard missed nested shells and read manifests by regex; the infrastructure simulation's own NetworkPolicy proof was red for the wrong reason (DNS was not up); a register test path could climb out of the repository; a malformed gates file crashed; and an interrupted worktree cleanup could not be finished. 6 came from a review of the simulation itself: the planted migration counted whatever failed its second run, any rollout error counted as a detected broken release, the plan check saw only creates, cleanup removed containers by fixed name, the policy put back after the positive control went unchecked, and a pod that had once restarted counted as crashing. Those proofs are now tested without Docker in `tests/test_infra_sim.py`. 5 more came from running every suite on 2026-12-11: the three-event rewrite of the piped-register hook left its test calling a removed function, let every command through `check.py`, and passed the 500-line limit; a boundary test needed long paths on Windows; and `lusser check` printed `, ` for an uncovered clause. They are in `docs/register.md` with their numbers.
+8 more came from a further review and the tests it led to: a hanging gate ended the run with a traceback; a symlinked build folder had its target deleted; the install guard missed nested shells and read manifests by regex; the infrastructure simulation's own NetworkPolicy proof was red for the wrong reason (DNS was not up); a register test path could climb out of the repository; a malformed gates file crashed; and an interrupted worktree cleanup could not be finished. 6 came from a review of the simulation itself: the planted migration counted whatever failed its second run, any rollout error counted as a detected broken release, the plan check saw only creates, cleanup removed containers by fixed name, the policy put back after the positive control went unchecked, and a pod that had once restarted counted as crashing. Those proofs are now tested without Docker in `tests/test_infra_sim.py`. 4 more came from running every suite on 2026-12-11: the three-event rewrite of the piped-register hook left its test calling a removed function and let every command through `check.py` (one row, R-33), and passed the 500-line limit; a boundary test needed long paths on Windows; and `lusser check` printed `, ` for an uncovered clause. They are R-33 to R-36 in `docs/register.md`.
 
 The real-repository validation and the evidence test read local copies of the source projects. Their
 paths are in a gitignored file, `tests/evidence_roots.local.json`. On another machine, CI included, the

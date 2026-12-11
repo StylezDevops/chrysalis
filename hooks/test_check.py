@@ -90,6 +90,17 @@ def main() -> int:
         expect(adapter("file", str(doc)), 0, "a marker in a docs file")
         allows += 1
 
+    # The review nudge: a checklist for a script, nothing for anything else, never a refusal.
+    r = adapter("review", "scripts/release.sh", "docs/guide.md")
+    if r.returncode != 0 or r.stdout.count("You just wrote or edited a script") != 1 or "release.sh" not in r.stdout:
+        print(f"WRONG review should name the script once and skip the doc: exit {r.returncode}\n{r.stdout}")
+        wrong += 1
+    r = adapter("--json", "review", "docs/guide.md")
+    if r.returncode != 0 or json.loads(r.stdout or "{}").get("review") != []:
+        print(f"WRONG review of a non-script should be an empty list: {r.stdout!r}")
+        wrong += 1
+    allows += 2
+
     # Fail closed: a hook that cannot run is never read as an allow.
     sys.path.insert(0, str(HERE))
     import check

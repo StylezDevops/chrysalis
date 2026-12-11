@@ -10,6 +10,8 @@ another agent platform, or none, gets the same refusals.
   python hooks/check.py file PATH [PATH ...]         deferral markers added to each file since HEAD
   python hooks/check.py staged                       deferral markers added by the staged change
   python hooks/check.py push                         what the pre-push hook would say about HEAD (C22)
+  python hooks/check.py review PATH [PATH ...]       print the review checklist for each path that is a script
+                                                     (a nudge, never a refusal: always exit 0)
 
   --json   print {"decision": "allow" | "block", "hook": ..., "reason": ...} on stdout
 
@@ -58,6 +60,8 @@ def run_hook(name: str, payload: dict) -> str | None:
 
 
 def check_command(command: str) -> tuple[str, str] | None:
+    # Shaped as Claude Code sends it, event name included: a hook that serves several events picks its
+    # handler from it, and without it block_piped_register allowed every command this adapter passed.
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}}
     for name in COMMAND_HOOKS:
         reason = run_hook(name, payload)
@@ -118,7 +122,13 @@ def main(argv=None) -> int:
     sub.add_parser("file").add_argument("paths", nargs="+")
     sub.add_parser("staged")
     sub.add_parser("push")
+    sub.add_parser("review").add_argument("paths", nargs="+")
     args = ap.parse_args(argv)
+    if args.mode == "review":
+        from review_written_script import CHECKLIST, is_script
+        found = [CHECKLIST.format(path=p) for p in args.paths if is_script(p)]
+        print(json.dumps({"review": found}) if args.json else "\n\n".join(found))
+        return 0
     try:
         if args.mode == "command":
             hit = check_command(args.command)

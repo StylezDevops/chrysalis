@@ -7,11 +7,18 @@ payload; `check.py` runs them for any other tool (below).
 
 | Hook | Refuses | Origin |
 |---|---|---|
-| `block_piped_register.py` | piping a gate or CI script's output, which throws away its exit code; running one without capturing its exit code in the next statement; a push or merge while the last run is red; the agent touching its state file. After a red run it hands the agent grading rules (fix it, or ask the owner), and it will not let a turn end on a red neither fixed nor raised. Its wording is in `piped_register_text.py` | a red build pushed to main on a piped "exit 0" |
+| `block_piped_register.py` | piping a gate or CI script's output, which throws away its exit code; running one without capturing its exit code; pushing or merging while the last run is red | a red build pushed to main on a piped "exit 0" |
 | `block_undeclared_npx.py` | `npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx` on a tool the project has not installed | `npx prettier` downloaded a formatter and reflowed about 240 untouched lines |
 | `block_unverified_install.py` | installing a package (npm, pnpm, yarn, bun, pip, uv, poetry, pipx, cargo, go, gem, composer, dotnet) that no manifest declares and `docs/dependencies.md` has no human-approved entry for | agents name packages that do not exist and attackers register them; the npm-slopsquat-guard skill was advice until this made its check a precondition |
 | `no-heredoc-file-write.py` | writing a file with a cat/tee heredoc, and Python heredocs containing backslashes | files corrupted by halved backslashes through the Bash tool |
 | `block_deferral_markers.py` | an edit that adds TODO, FIXME, HACK, "for now" or a workaround marker to a source file, unless the marker's line cites a register row such as `(R-12)` | 30 "for now" comments in the in-work project hid placeholders that reported success |
+
+One hook asks rather than refuses. It reads the PostToolUse payload and adds context; its test has nudge cases and
+quiet cases instead of block and allow.
+
+| Hook | Asks for | Origin |
+|---|---|---|
+| `review_written_script.py` | a review of each script just written or edited (shell, PowerShell, batch, a script in a hooks, scripts or bin folder, an extensionless `#!` file): re-read it, list the inputs it must and must not match, run it against them, check its failure modes and the project's rules, and say what was fixed | the owner had to ask for a review after nearly every script an agent wrote, and every review found faults the agent had reported as done |
 
 ## Without Claude Code
 
@@ -23,6 +30,7 @@ allow. Point any agent's pre-command or post-edit hook, an editor task or a CI s
 python CHRYSALIS/hooks/check.py command "<shell command>"   # piped gate output, undeclared npx, unverified installs, heredoc writes
 python CHRYSALIS/hooks/check.py file PATH [PATH ...]         # deferral markers added since HEAD
 python CHRYSALIS/hooks/check.py staged                       # deferral markers in the staged change
+python CHRYSALIS/hooks/check.py review PATH [PATH ...]       # the review checklist for each script (always exit 0)
 python CHRYSALIS/hooks/check.py --json command "<cmd>"       # {"decision": ..., "hook": ..., "reason": ...}
 ```
 
@@ -93,9 +101,33 @@ Chrysalis never edits `.claude/settings.json` for you. Add this to the project's
         ]
       },
       {
-        "matcher": "Write|Edit|MultiEdit|mcp__.*",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|mcp__serena__.*",
         "hooks": [
-          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_deferral_markers.py\"", "timeout": 10}
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_deferral_markers.py\"", "timeout": 10},
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/block_piped_register.py\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {"type": "command", "command": "python \"CHRYSALIS/hooks/review_written_script.py\"", "timeout": 10}
         ]
       }
     ],
@@ -118,15 +150,12 @@ Chrysalis never edits `.claude/settings.json` for you. Add this to the project's
 }
 ```
 
-`block_piped_register.py` is one script on three events: PreToolUse refuses, PostToolUse reads the
-`EXIT:` line and records a red run in `.claude/state/gate_status.json`, and Stop holds a turn that ends
-on an unhandled red. Wired on PreToolUse alone it still refuses pipes and uncaptured runs, but nothing
-reads the exit code afterwards. The owner clears a red they have decided to accept by deleting that
-file.
-
-`block_deferral_markers.py` names no code tool. The `mcp__.*` matcher sends it every MCP tool, and it
-judges each one by its input: a path and the text written make an edit, whatever the tool is called.
-A tool that writes under other key names is let through; add them to `PATH_KEYS` and `NEW_KEYS`.
+`block_piped_register.py` is registered on three events and works out which from the payload. On
+PostToolUse it reads the `EXIT:` line a register run printed and records a red one in
+`.claude/state/gate_status.json`; on PreToolUse it then refuses `git push` and `gh pr merge` until a
+rerun exits 0; on Stop it refuses to end a turn on a red run that has been neither fixed nor raised with
+the owner. Registered on PreToolUse alone it still refuses pipes and uncaptured runs, but never sees a
+result, so nothing is ever red. It imports `register_commands.py` from its own folder; copy both.
 
 Each hook reads the tool call as JSON on stdin and prints a `deny` decision, or nothing. A payload it
 cannot read is let through rather than blocked. That is a deliberate exception to U17: a hook that

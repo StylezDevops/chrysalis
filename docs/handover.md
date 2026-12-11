@@ -19,14 +19,19 @@ Rewritten at the end of every session (U12). Read it first.
 - Searching: the agent's built-in file and content search.
 - Editing: the agent's built-in edit and write tools.
 
-## Where it stopped (2026-12-11), uncommitted
+## Where it stopped (2026-12-11), merged to main
 
 - C21 (A26): tools named by job, never by product. U12, the handover and AGENTS templates and
   `chrysalis-init` say so; the deferral-marker hook judges any edit tool by its input's shape;
   `tests/test_tooling.py` fails if a rule, template or hook names a product tool.
-- R-33 to R-37 closed: the three-event piped-register hook (61d7e0a) had a test calling a removed
+- R-33 to R-36 closed: the three-event piped-register hook (61d7e0a) had a test calling a removed
   function, let every command through `check.py`, and was over 500 lines; the deep-tree test broke on
-  Windows without long paths; `lusser check` printed `, ` for an uncovered clause.
+  Windows without long paths; `lusser check` printed `, ` for an uncovered clause. Merging main on
+  GitHub dropped these rows; they were restored and renumbered (see the note under the register).
+- C22 (A29 to A31): `hooks/git_pre_push.py` refuses a push by an identity outside
+  `repo.commit_identities`, or of a tree whose gates did not last pass from a clean copy. Install it
+  per `hooks/README.md`; I1 and V1 are `before_push = false`. C23 (A32): `lusser check` prints
+  measured p per part kind beside the assumed p.
 - A28: the cumulative ledger (71 parts, 2.6%) is closed in `.lusser/history/`; each change now has its
   own ledger and budget (U10). This change: 6 parts of 7.
 - audio-plugin-audit, npm-slopsquat-guard and client-delivery moved out of the repo to
