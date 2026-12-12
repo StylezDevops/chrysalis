@@ -41,6 +41,11 @@ One row per defect (METHOD U3). Rows are never renumbered or deleted. Checked by
 | R-31 | CLOSED | The NetworkPolicy removed for the positive control was put back unchecked, so later stages could run without it unawares | unchecked delete and re-apply, 1 case | 1 | 0 | tests/test_infra_sim.py::test_C20_a_policy_that_is_not_put_back_fails_the_stage | rule: U18; delete and re-apply are asserted and the policy is read back |
 | R-32 | CLOSED | R-28's fix counted any past restart as a crashing pod, though a pod that restarted may have recovered | recovered pods counted as failing and a nonzero exit missed, 2 cases | 2 | 0 | tests/test_infra_sim.py::test_C20_only_a_pod_failing_now_shows_the_broken_release | rule: U2; only a current CrashLoopBackOff or Error, or a nonzero exit, counts |
 | R-33 | CLOSED | When block_piped_register.py became one script serving three events, it chose its handler from `hook_event_name`, which `hooks/check.py` did not send, so the adapter allowed every piped or uncaptured register run. The hook's own test still called the removed `offending()` and so tested nothing | register misuses allowed through check.py, 6 cases | 6 | 0 | hooks/test_check.py | rule: U17; the adapter sends the event as Claude Code does, and hooks/test_block_piped_register.py runs the script on each event instead of calling one function |
+| R-34 | CLOSED | `hooks/block_piped_register.py` grew to 553 lines in 61d7e0a, over the 500-line limit, and gate F1 went red on main | lines in the hook | 553 | 446 | tests/test_checks.py::test_C1_framework_check_passes | rule: U9; the command parsing moved to `hooks/register_commands.py` (f733ac3) |
+| R-35 | CLOSED | The deep-tree boundary test built 60 folders named `d0` to `d59`, about 290 characters deep, which Windows refuses unless LongPathsEnabled is set; the test errored on a default machine | errors from the test on a machine without long paths | 1 | 0 | tests/test_boundaries.py::test_C6_inspect_survives_a_symlink_loop_and_a_deep_tree | rule: U2; 60 one-letter folders, the same depth in about 190 characters |
+| R-36 | CLOSED | `lusser.py check` printed an uncovered clause as `C2: , ` in its coverage list, where its own failure line says "covered by nothing" | uncovered clauses printed without a word, in the client-delivery skill's spec | 4 | 0 | tests/test_lusser.py::test_L_an_uncovered_clause_reads_nothing_in_the_coverage_list | rule: U13; the list prints "nothing", as the failure line does |
+
+R-34 to R-36 were R-35 to R-37 on the branch tools-by-job-and-per-change-ledger, where R-33 and R-34 recorded the faults main's R-33 records. Merging main into the branch on GitHub dropped all five rows; they were restored in the next sequence numbers on 2026-12-11, since main never held them.
 
 R-8 to R-10 came from an outside review of `chrysalis.py` on 2026-11-27. The same review raised 2
 points that were not defects and were hardened anyway: a K-table flag that is not true or false now
@@ -59,6 +64,8 @@ R-14 to R-18 came from a source-level review of `b3a8e86` on 2026-11-28, which a
 R-19 to R-22 came from a further review on 2026-11-28; R-23 to R-26 from the boundary tests and the infrastructure simulation it led to, the first of them in the simulation's own detector.
 
 R-27 to R-31 came from a review of the infrastructure simulation on 2026-11-28 (A25), and R-32 from its second look at R-28's fix; each proof is now tested without Docker, red before its fix.
+
+R-33 to R-36 were found on 2026-12-11 by running every suite before placing the `client-delivery` skill: R-33 to R-35 came in with the three-event rewrite of `block_piped_register.py` (61d7e0a), and R-36 on a machine without long paths. R-37 came from running `lusser.py check` on the new skill's own spec. Each test was red before its fix.
 
 R-4 and R-5 were held at the 14-part budget until the budget was raised to 16 (2026-11-26), then fixed
 with regression tests that failed before the fix.

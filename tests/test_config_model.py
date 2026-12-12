@@ -75,10 +75,11 @@ class Versions(unittest.TestCase):
 
     def test_C19_a_version_raised_without_a_migration_fails_the_self_check(self):
         self.assertEqual(pc.migration_gaps(), [])
-        pc.SCHEMA_VERSION = 2
-        self.assertEqual(pc.migration_gaps(), ["schema_version 1 has no migration to 2"])
+        real = pc.SCHEMA_VERSION
+        pc.SCHEMA_VERSION = real + 1
+        self.assertEqual(pc.migration_gaps(), [f"schema_version {real} has no migration to {real + 1}"])
         with self.assertRaises(ValueError):
-            pc.migrate(valid_config(schema_version=1))
+            pc.migrate(valid_config(schema_version=real))
 
     def test_C19_a_deprecated_field_warns_and_must_stay_in_the_schema(self):
         pc.DEPRECATED = {"notes": "free text moves to initial.md"}

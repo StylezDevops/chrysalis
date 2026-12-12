@@ -9,6 +9,7 @@ another agent platform, or none, gets the same refusals.
                                                      npx, unverified installs, heredoc file writes)
   python hooks/check.py file PATH [PATH ...]         deferral markers added to each file since HEAD
   python hooks/check.py staged                       deferral markers added by the staged change
+  python hooks/check.py push                         what the pre-push hook would say about HEAD (C22)
   python hooks/check.py review PATH [PATH ...]       print the review checklist for each path that is a script
                                                      (a nudge, never a refusal: always exit 0)
 
@@ -99,6 +100,20 @@ def check_staged() -> tuple[str, str] | None:
     return None
 
 
+def check_push() -> tuple[str, str] | None:
+    """What git_pre_push.py would say about pushing HEAD to its upstream (or as a new branch)."""
+    sys.path.insert(0, str(HERE.parent / "scripts"))
+    import release
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if head.returncode or top.returncode:
+        raise HookError("not inside a git working copy with a commit")
+    up = subprocess.run(["git", "rev-parse", "@{upstream}"], capture_output=True, text=True)
+    remote = up.stdout.strip() if up.returncode == 0 else release.ZERO
+    problems = release.check_push(top.stdout.strip(), head.stdout.strip(), remote)
+    return ("git_pre_push.py", "\n".join(problems)) if problems else None
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="check.py", description=__doc__.split("\n")[0])
     ap.add_argument("--json", action="store_true")
@@ -106,6 +121,7 @@ def main(argv=None) -> int:
     sub.add_parser("command").add_argument("command")
     sub.add_parser("file").add_argument("paths", nargs="+")
     sub.add_parser("staged")
+    sub.add_parser("push")
     sub.add_parser("review").add_argument("paths", nargs="+")
     args = ap.parse_args(argv)
     if args.mode == "review":
@@ -118,9 +134,11 @@ def main(argv=None) -> int:
             hit = check_command(args.command)
         elif args.mode == "file":
             hit = check_files(args.paths)
+        elif args.mode == "push":
+            hit = check_push()
         else:
             hit = check_staged()
-    except (HookError, SystemExit) as e:
+    except (HookError, SystemExit, OSError) as e:
         print(f"check.py: a hook could not answer, so nothing is allowed: {e}", file=sys.stderr)
         return 1
     if args.json:

@@ -336,7 +336,7 @@ docs/dependencies.md.
 
 Agents invent package names, and attackers register them. Before it is installed:
 1. Check the name against the registry: that it exists, who publishes it, how old it is, how widely it
-   is used, and that it is the package you meant (for npm, the npm-slopsquat-guard skill has the steps).
+   is used, and that it is the package you meant (a package-verification skill, if you have one, has the steps).
 2. Record what you found as a row in docs/dependencies.md: ecosystem, package, the evidence, and who
    approved it.
 3. A human approves the row, written as (human, YYYY-MM-DD). An agent may write the evidence; it never

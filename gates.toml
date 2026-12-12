@@ -75,6 +75,8 @@ pass = "exit 0"
 control = 'python tests/infra_sim.py --control'
 control_expect = '^FINDING CKV_K8S_16 policy:kubernetes$'
 timeout = 2400
+before_push = false
+before_push_reason = "needs Docker and up to 40 minutes; run before a release, not every push"
 
 [[gate]]
 id = "V1"
@@ -85,6 +87,8 @@ pass = "exit 0"
 control = 'python tests/validate_real.py --control'
 control_expect = 'changed 1 file\(s\), verdict FAIL'
 timeout = 3600
+before_push = false
+before_push_reason = "needs local copies of the source projects, which only the owner's machine has"
 
 [[gate]]
 id = "A1"

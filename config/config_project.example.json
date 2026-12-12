@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": {
     "name": "csaw",
     "title": "CSAW",
@@ -16,7 +16,8 @@
   "stage": "new",
   "repo": {
     "existing": false,
-    "default_branch": "main"
+    "default_branch": "main",
+    "commit_identities": ["your.name@example.com"]
   },
   "stack": {
     "languages": [

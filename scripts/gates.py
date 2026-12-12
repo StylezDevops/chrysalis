@@ -43,8 +43,17 @@ def expand_home(cmd: str, home: str) -> str:
 
 def load_gates(path: pathlib.Path):
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8-sig"))
-    except (FileNotFoundError, tomllib.TOMLDecodeError) as e:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError as e:
+        return None, [f"cannot read {path}: {e}"]
+    return parse_gates(text, str(path))
+
+
+def parse_gates(text: str, path: str):
+    """(gates, problems) from gates.toml text; release.py reads it from a commit rather than a file."""
+    try:
+        data = tomllib.loads(text.lstrip("﻿"))
+    except tomllib.TOMLDecodeError as e:
         return None, [f"cannot read {path}: {e}"]
     gates = data.get("gate", [])
     problems, ids = [], set()
@@ -70,6 +79,13 @@ def load_gates(path: pathlib.Path):
             t = g["timeout"]
             if isinstance(t, bool) or not isinstance(t, (int, float)) or t <= 0:
                 problems.append(f"{gid}: timeout must be a positive number of seconds, got {t!r}")
+        if "before_push" in g:
+            # C22: every automated gate must pass before a push unless it opts out, with its reason (A30).
+            if not isinstance(g["before_push"], bool):
+                problems.append(f"{gid}: before_push must be true or false, got {g['before_push']!r}")
+            elif g["before_push"] is False and not str(g.get("before_push_reason", "")).strip():
+                problems.append(f"{gid}: before_push = false needs before_push_reason (why a push may go "
+                                "without it)")
         if kind == "automated":
             if not str(g.get("run", "")).strip():
                 problems.append(f"{gid}: automated gate has no run command")
@@ -127,6 +143,9 @@ def cmd_gates(args) -> int:
     env = dict(os.environ)
     env["CHRYSALIS_HOME"] = env.get("CHRYSALIS_HOME") or str(ROOT)
     env.setdefault("PYTHONUNBUFFERED", "1")  # what a Python gate printed survives a timeout kill
+    import release  # here, not at the top: release imports this module for parse_gates
+    tree, clean_before = release.tree_state(".")
+    results: dict = {}
     failed = 0
     for g in automated:
         cmd = expand_home(g["control"] if args.controls else g["run"], env["CHRYSALIS_HOME"])
@@ -138,6 +157,7 @@ def cmd_gates(args) -> int:
             # R-19: a hang is this gate's failure, recorded with its partial output; the run goes on.
             print(f"{g['id']:<6} {f'TIMEOUT after {limit}s':<36} log: {log.as_posix()}")
             failed += 1
+            results[g["id"]] = "timeout"
             continue
         if args.controls:
             # Red only when the control failed AND its output carries the gate's own finding for the
@@ -156,6 +176,10 @@ def cmd_gates(args) -> int:
         else:
             status = "PASS" if code == 0 else f"FAIL (exit {code})"
             failed += 0 if code == 0 else 1
+            results[g["id"]] = "pass" if code == 0 else "fail"
         print(f"{g['id']:<6} {status:<36} log: {log.as_posix()}")
+    if not args.controls:
+        # C22: the record a push is checked against. A run whose copy changed under it is not clean.
+        release.write_record(logs, tree, clean_before, release.tree_state(".")[1], results)
     print("RESULT:", "FAIL" if failed else "OK", f"({failed} failing)")
     return 1 if failed else 0

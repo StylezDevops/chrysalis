@@ -54,6 +54,30 @@ ALLOW = [
     ("Bash", f"cat {STATE.as_posix()}"),
 ]
 
+PS_CAPTURED = '& cmd /c "tools\\ci_local.bat" *> out.txt; Write-Output "EXIT: $LASTEXITCODE"'
+PS_WRONG_VAR = '& cmd /c "tools\\ci_local.bat" *> out.txt; Write-Output "EXIT: $?"'
+
+
+def pre(command, tool="Bash"):
+    return guard.pre_tool({"hook_event_name": "PreToolUse", "tool_name": tool,
+                           "tool_input": {"command": command}})
+
+
+def post(command, output):
+    return guard.post_tool({"hook_event_name": "PostToolUse", "tool_name": "Bash",
+                            "tool_input": {"command": command}, "tool_response": {"stdout": output}})
+
+
+def denied(result):
+    return bool(result) and (result.get("hookSpecificOutput") or {}).get("permissionDecision") == "deny"
+
+
+def run_main(payload):
+    """The hook as a harness runs it: a process with the payload on stdin."""
+    r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), capture_output=True, text=True,
+                       encoding="utf-8", env=os.environ.copy())
+    return r.returncode, r.stdout.strip()
+
 
 class Guard:
     def __init__(self, project: pathlib.Path):

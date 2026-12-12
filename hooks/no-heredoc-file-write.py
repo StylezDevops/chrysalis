@@ -43,7 +43,7 @@ PY_BACKSLASH_REASON = (
     "Blocked: an inline Python heredoc containing a backslash. Through the Bash tool those backslashes "
     "arrive halved (a doubled backslash before x00 becomes a real NUL byte), which has corrupted files. "
     "Write the script to a file with the Write tool (the scratchpad is fine) and run that file, or make "
-    "the edit with Edit / Serena. A heredoc script with no backslash in it is not blocked."
+    "the edit with your edit tool. A heredoc script with no backslash in it is not blocked."
 )
 
 

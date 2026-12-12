@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": {
     "name": "sample-tool",
     "title": "Sample tool",
@@ -15,7 +15,8 @@
   "stage": "pre-release",
   "repo": {
     "existing": false,
-    "default_branch": "main"
+    "default_branch": "main",
+    "commit_identities": ["dev@example.com"]
   },
   "stack": {
     "languages": [

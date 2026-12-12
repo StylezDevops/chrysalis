@@ -75,9 +75,15 @@ and let them decide what to merge. Never merge a proposal yourself unless the us
 Write `docs/handover.md` (or the project's existing equivalent): what was set up, which questions are
 still open, and the first backlog item to start with.
 
+Fill in its "Tools this session" from your own tool list, by job: what you have for reading code by
+symbol, trimming command output, searching and editing. Name what you found. Where you found nothing,
+write "none" and what you do instead, and tell the user. Do not name a tool you do not have because a
+document mentions it.
+
 ## What this skill does not do
 
 - It never commits, pushes, deletes or rewrites anything in REPO.
 - It does not install hooks into `.claude/settings.json`. If the user wants the hooks from
   `CHRYSALIS/hooks/`, show them the settings snippet in `CHRYSALIS/hooks/README.md` and let them add it.
+  The same goes for the git pre-push hook that checks commit identities and gate runs.
 - It does not read or copy files that look like secrets or keys; `inspect` skips them by name.

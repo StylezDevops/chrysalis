@@ -28,6 +28,7 @@ SCHEMA = {
     "repo": (dict, True),
     "repo.existing": (bool, True),
     "repo.default_branch": (str, False),
+    "repo.commit_identities": (list, True),
     "stack": (dict, True),
     "stack.languages": (list, True),
     "stack.frameworks": (list, False),
@@ -59,12 +60,19 @@ SCHEMA = {
 }
 
 
-NON_EMPTY = {"project.name", "project.description", "project.problem", "project.users", "stack.languages"}
+NON_EMPTY = {"project.name", "project.description", "project.problem", "project.users", "stack.languages",
+             "repo.commit_identities"}
 # The config's own version. Raise it only with a migration from the version before in MIGRATIONS, so a
 # project on an older config is moved up by `config migrate`, never broken by an upgrade; `check` fails
 # on a missing step. DEPRECATED holds fields still read but going away, with what replaces each.
-SCHEMA_VERSION = 1
-MIGRATIONS: dict = {}
+def _to_2(cfg: dict) -> dict:
+    """Schema 2 requires repo.commit_identities (C22). Nobody's address can be guessed, so the
+    migration adds nothing: the migrated config asks the owner for it (U19)."""
+    return cfg
+
+
+SCHEMA_VERSION = 2
+MIGRATIONS: dict = {1: _to_2}
 DEPRECATED: dict = {}
 BLOCKING = ("invalid", "incomplete")
 # Risk flags whose code must be named in change.critical_paths, so a change to it is C2 (R-18).
@@ -142,6 +150,10 @@ def problems(cfg) -> list[tuple[str, str]]:
     if isinstance(ref, str) and not re.fullmatch(r"[0-9a-f]{40}", ref):
         add("invalid", f"framework.ref is {ref!r}; it must be a full 40-character commit SHA, so the rules CI "
                        "checks cannot move under the project. Which commit?")
+    for who in (lookup(cfg, "repo.commit_identities") if isinstance(lookup(cfg, "repo.commit_identities"), list) else []):
+        if isinstance(who, str) and "@" not in who:
+            add("invalid", f"repo.commit_identities entry {who!r} is not an address or a pattern such as "
+                           "'*@users.noreply.github.com'. Which address may appear on a pushed commit?")
     small = lookup(cfg, "change.small_lines")
     if isinstance(small, int) and not isinstance(small, bool) and not 1 <= small <= 500:
         add("invalid", f"change.small_lines is {small}; it must be 1 to 500. How many lines is a small change?")

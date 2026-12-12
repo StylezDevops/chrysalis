@@ -16,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from helpers import DELETE, ROOT, git, make_git_repo, run, tempdir, tree_hashes, valid_config, write_config, METHOD_TEXT, long_sentences  # noqa: E402
 
 REQUIRED = ["project__name", "project__description", "project__problem", "project__users", "stage",
-            "repo__existing", "stack__languages", "risk__live_production", "risk__handles_money",
+            "repo__existing", "repo__commit_identities", "stack__languages", "risk__live_production", "risk__handles_money",
             "risk__handles_personal_data", "risk__auth", "risk__realtime", "risk__client_engagement", "risk__mutates_data",
             "risk__infrastructure", "schema_version",
             "ci__remote", "agents__max_parallel_agents"]

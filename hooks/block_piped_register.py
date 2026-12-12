@@ -228,6 +228,7 @@ def recent_assistant_text(transcript_path) -> str:
 
     return "\n".join(parts)
 
+    return found
 
 # ── STATE ────────────────────────────────────────────────────────────────────────────────────────
 

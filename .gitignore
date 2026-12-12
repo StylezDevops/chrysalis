@@ -30,6 +30,9 @@ validation-runs/
 # Editor tooling state
 .serena/
 
+# Gate state written by hooks/block_piped_register.py; the owner's, never tracked
+.claude/state/
+
 # Machine-specific paths
 *.local.json
 

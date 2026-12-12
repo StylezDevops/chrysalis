@@ -101,6 +101,46 @@ class Check(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("C1 covered by", r.stdout)
 
+    def test_L_an_uncovered_clause_reads_nothing_in_the_coverage_list(self):
+        # R-36: the coverage line printed ", " for a clause with no checks.
+        with Repo(checks="") as d:
+            r = lusser(d, "check")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertRegex(r.stdout, r"(?m)^   ! C1: nothing$")
+            self.assertNotRegex(r.stdout, r"(?m)C\d+: , $")
+
+    def test_C23_measured_p_per_kind_counts_every_ledger(self):
+        with Repo() as d:
+            hist = d / ".lusser" / "history"
+            hist.mkdir()
+            rows = "".join(f"| {i} | m{i} | module | x | no |\n" for i in range(1, 4))
+            (hist / "old.md").write_text("| # | Part | Kind | Justification | Proven |\n|---|---|---|---|---|\n"
+                                         + rows + "| 4 | fix | rework | x | no |\n", encoding="utf-8")
+            (d / ".lusser" / "escapes.md").write_text(
+                "# Escapes\n\n## 2026-12-01, wrong total\n- Clause: C1\n- Parts: #2 module, #4 rework\n"
+                "- Checks that covered C1: spec-test\n- What they missed and why: x\n", encoding="utf-8")
+            r = lusser(d, "check")
+            self.assertEqual(r.returncode, 0, r.stdout)
+            # 4 module parts (3 in history, 1 current), 1 escaped; 1 rework, 1 escaped.
+            self.assertRegex(r.stdout, r"(?m)^\s+module: 0\.750 \(1 of 4 escaped\)$")
+            self.assertRegex(r.stdout, r"(?m)^\s+rework: 0\.000 \(1 of 1 escaped\)$")
+            self.assertRegex(r.stdout, r"(?m)^\s+dependency: 1\.000 \(0 of 1 escaped\)$")
+            self.assertIn("2 ledgers", r.stdout)
+            # The verdict keeps the assumed p (A32): 2 current parts at 0.95.
+            self.assertIn("p^n at p=0.95: all parts 90.2%", r.stdout)
+
+    def test_C23_no_escapes_says_so_rather_than_printing_perfect_scores(self):
+        with Repo() as d:
+            r = lusser(d, "check")
+            self.assertRegex(r.stdout, r"measured p: no escapes recorded over 2 parts in 1 ledger")
+            self.assertNotRegex(r.stdout, r"(?m)^\s+module: 1\.000")
+
+    def test_C23_an_escape_naming_an_unknown_kind_is_reported(self):
+        with Repo() as d:
+            (d / ".lusser" / "escapes.md").write_text("## 2026-12-01, x\n- Parts: #1 widget\n", encoding="utf-8")
+            r = lusser(d, "check")
+            self.assertIn("escapes.md names no known part kind", r.stdout)
+
     def test_L_critical_clause_needs_a_strong_kind(self):
         checks = GOOD_CHECKS.replace('kind = "real-input"\nref = "tests/fixtures/tree.txt"',
                                      'kind = "spec-test"\nref = "tests/test_greet.py"')

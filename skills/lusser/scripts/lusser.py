@@ -108,6 +108,40 @@ def parse_parts(text: str) -> list[dict]:
     return parts
 
 
+ESCAPED_PART = re.compile(r"#\d+\s+([a-z][a-z-]*)", re.IGNORECASE)
+
+
+def measured_p(base: Path, parts: list[dict]) -> tuple[list[str], list[str]]:
+    """C23: per part kind, 1 - escaped/parts, from escapes.md over every ledger (the current one and
+    each in history/). (report lines, warnings). Shown beside the assumed p; the verdict never uses it."""
+    ledgers = [parts] + [parse_parts(f.read_text(encoding="utf-8-sig"))
+                         for f in sorted((base / "history").glob("*.md"))]
+    total: dict[str, int] = {}
+    for ledger in ledgers:
+        for pt in ledger:
+            total[pt["kind"]] = total.get(pt["kind"], 0) + 1
+    escaped: dict[str, int] = {}
+    warnings = []
+    esc = base / "escapes.md"
+    for line in (esc.read_text(encoding="utf-8-sig").splitlines() if esc.exists() else []):
+        if not re.match(r"^\s*-\s*Parts:", line):
+            continue
+        kinds = [k.lower() for k in ESCAPED_PART.findall(line) if k.lower() in KINDS_PART]
+        if not kinds:
+            warnings.append(f"escapes.md names no known part kind in: {line.strip()}")
+        for k in kinds:
+            escaped[k] = escaped.get(k, 0) + 1
+    n, k = sum(total.values()), len(ledgers)
+    where = f"over {n} parts in {k} ledger{'s' if k != 1 else ''}"
+    if not escaped:
+        return [f"  measured p: no escapes recorded {where}"], warnings
+    lines = [f"  measured p by kind (escapes.md {where}; the verdict uses the assumed p):"]
+    for kind in sorted(total):
+        e = min(escaped.get(kind, 0), total[kind])
+        lines.append(f"     {kind}: {1 - e / total[kind]:.3f} ({e} of {total[kind]} escaped)")
+    return lines, warnings
+
+
 def parse_checks(text: str) -> list[dict]:
     data = tomllib.loads(text)
     return [dict(c) for c in data.get("check", [])]
@@ -191,6 +225,8 @@ def cmd_check(args) -> int:
         warnings.append("spec.md has no 'Budget:' line")
     elif n > budget:
         problems.append(f"parts ledger has {n} parts, budget is {budget}, stop and ask before continuing")
+    measured, measured_warnings = measured_p(base, parts)
+    warnings += measured_warnings
 
     # report
     print(f"Lusser check, {root()}")
@@ -200,9 +236,11 @@ def cmd_check(args) -> int:
     if n:
         print(f"  p^n at p={p}: all parts {p ** n:.1%}   unproven only {p ** n_unproven:.1%}"
               f"   (need p>={needed_p(n, 0.5):.3%} per part for even odds)")
+    for line in measured:
+        print(line)
     print("  coverage:")
     for cl, info in clauses.items():
-        kinds = ", ".join(sorted(cov[cl])) or ", "
+        kinds = ", ".join(sorted(cov[cl])) or "nothing"
         strong = cov[cl] - WEAK
         flag = "!" if not strong else ("~" if strong == {"spec-test"} else " ")
         crit = " [critical]" if info["critical"] else ""
